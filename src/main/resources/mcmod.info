@@ -2,7 +2,7 @@
   {
     "modid": "immersivelibrary",
     "name": "Immersive Library",
-    "description": "Shared pieces for the Immersive mods and ToroQuest Revamped: tabs on the right edge of the inventory.",
+    "description": "Shared pieces for the Immersive mods and ToroQuest Revamped: tabs on the right edge of the inventory, and fog several mods can ask for at once.",
     "version": "${version}",
     "mcversion": "${mcversion}",
     "authorList": ["bglandolt"],
