@@ -31,9 +31,8 @@ Each version's jar is kept in `releases/` (so a build can fetch it with no accou
 repositories {
     ivy {
         url = 'https://raw.githubusercontent.com/bglandolt/immersive-library/main/releases/'
-        patternLayout { artifact '[module]-1.12.2-[revision].[ext]' }
+        layout 'pattern', { artifact '[module]-1.12.2-[revision].[ext]' }
         metadataSources { artifact() }
-        content { includeGroup 'bglandolt' }
     }
 }
 dependencies {
