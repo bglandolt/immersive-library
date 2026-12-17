@@ -1,0 +1,42 @@
+package immersivelibrary;
+
+import net.minecraftforge.common.config.Config;
+import net.minecraftforge.common.config.ConfigManager;
+import net.minecraftforge.fml.client.event.ConfigChangedEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+
+/** config/immersivelibrary.cfg, also in the mod list's Config button. */
+@Config(modid = ImmersiveLibrary.MODID)
+public class LibraryConfig
+{
+	@Config.Name("Inventory Tabs")
+	@Config.Comment("The tabs on the right edge of the inventory.")
+	public static final Tabs TABS = new Tabs();
+
+	public static class Tabs
+	{
+		@Config.Name("Order")
+		@Config.Comment({ "Tab ids, top first. Tabs not listed go below these, in their own order.",
+				"Ids: immersivelibrary:recipe_book, immersivelibrary:advancements, toroquest:quest_log, bettercombat:talents (the log file lists every tab when the game starts)." })
+		public String[] order = {};
+
+		@Config.Name("Hidden")
+		@Config.Comment("Tab ids not shown.")
+		public String[] hidden = {};
+
+		@Config.Name("Hide Vanilla Recipe Button")
+		@Config.Comment("While the recipe book tab shows, hide vanilla's recipe book button beside the crafting grid.")
+		public boolean hideRecipeButton = true;
+	}
+
+	@Mod.EventBusSubscriber(modid = ImmersiveLibrary.MODID)
+	public static class Sync
+	{
+		@SubscribeEvent
+		public static void onChanged(ConfigChangedEvent.OnConfigChangedEvent event)
+		{
+			if ( ImmersiveLibrary.MODID.equals(event.getModID()) ) ConfigManager.sync(ImmersiveLibrary.MODID, Config.Type.INSTANCE);
+		}
+	}
+}

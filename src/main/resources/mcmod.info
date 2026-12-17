@@ -1,0 +1,11 @@
+[
+  {
+    "modid": "immersivelibrary",
+    "name": "Immersive Library",
+    "description": "Shared pieces for the Immersive mods and ToroQuest Revamped: tabs on the right edge of the inventory.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "authorList": ["bglandolt"],
+    "dependencies": []
+  }
+]

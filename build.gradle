@@ -1,0 +1,57 @@
+buildscript {
+    repositories {
+        maven { url = 'https://maven.minecraftforge.net/' }
+        mavenCentral()
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:3.0.197'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'eclipse'
+
+version = '1.0.0'
+group = 'bglandolt'
+// The release jar is immersivelibrary-1.12.2-<version>.jar: the name the other mods' builds fetch from this repository's GitHub releases.
+archivesBaseName = 'immersivelibrary-1.12.2'
+
+sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'
+tasks.withType(JavaCompile) { options.encoding = 'UTF-8' }
+
+minecraft {
+    mappings channel: 'snapshot', version: '20171003-1.12'
+    runs {
+        client {
+            workingDirectory project.file('run')
+            property 'forge.logging.console.level', 'info'
+        }
+    }
+}
+
+repositories {
+    maven { url = 'https://maven.minecraftforge.net/' }
+    mavenCentral()
+}
+
+configurations.all {
+    exclude group: 'net.minecraftforge', module: 'mergetool'
+    exclude group: 'org.ow2.asm', module: 'asm'
+    exclude group: 'org.ow2.asm', module: 'asm-tree'
+    exclude group: 'org.ow2.asm', module: 'asm-analysis'
+    exclude group: 'org.ow2.asm', module: 'asm-util'
+    exclude group: 'org.ow2.asm', module: 'asm-commons'
+}
+
+dependencies {
+    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('mcmod.info') {
+        expand 'version': project.version, 'mcversion': '1.12.2'
+    }
+}
+
+jar.finalizedBy('reobfJar')
