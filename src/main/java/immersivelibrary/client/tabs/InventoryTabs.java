@@ -133,6 +133,17 @@ public final class InventoryTabs
 		((TabButton) event.getButton()).tab.click(Minecraft.getMinecraft());
 	}
 
+	/** Where the tabs are on {@code gui} now, for JEI to keep its item list clear of them (compat.JeiTabs); empty if it isn't the inventory open. */
+	public static List<java.awt.Rectangle> areas(GuiInventory gui)
+	{
+		List<java.awt.Rectangle> areas = new ArrayList<>();
+		if ( Minecraft.getMinecraft().currentScreen != gui ) return areas;
+		layout(gui);
+		for (TabButton button : BUTTONS)
+			areas.add(new java.awt.Rectangle(button.x, button.y, button.width, button.height));
+		return areas;
+	}
+
 	private static void layout(GuiInventory gui)
 	{
 		int y = gui.getGuiTop() + FIRST_TOP;

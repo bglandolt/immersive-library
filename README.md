@@ -13,6 +13,8 @@ Built in: the **recipe book** (vanilla's button beside the crafting grid is hidd
 `config/immersivelibrary.cfg` (or the mod list's Config button) reorders and hides tabs by id. The log lists every
 tab's id when the game starts.
 
+With JEI installed, its item list keeps clear of the tabs.
+
 A mod adds a tab on the client during loading:
 
 ```java
@@ -36,7 +38,7 @@ repositories {
     }
 }
 dependencies {
-    implementation fg.deobf('bglandolt:immersivelibrary:1.0.1')
+    implementation fg.deobf('bglandolt:immersivelibrary:1.0.2')
 }
 ```
 

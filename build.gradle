@@ -11,7 +11,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 
-version = '1.0.1'
+version = '1.0.2'
 group = 'bglandolt'
 // The release jar is immersivelibrary-1.12.2-<version>.jar: the name the other mods' builds fetch from this repository's GitHub releases.
 archivesBaseName = 'immersivelibrary-1.12.2'
@@ -31,6 +31,7 @@ minecraft {
 
 repositories {
     maven { url = 'https://maven.minecraftforge.net/' }
+    maven { url = 'https://cursemaven.com' }
     mavenCentral()
 }
 
@@ -45,6 +46,8 @@ configurations.all {
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
+    // Optional: JEI 4.16.1.302, the last for 1.12.2. Compiled against only, so its item list keeps clear of the tabs where it is installed (compat.JeiTabs).
+    compileOnly fg.deobf('curse.maven:jei-238222:3043174')
 }
 
 processResources {
