@@ -127,7 +127,9 @@ public final class InventoryTabs
 	public static void onClick(GuiScreenEvent.ActionPerformedEvent.Pre event)
 	{
 		if ( !(event.getGui() instanceof GuiInventory) || !(event.getButton() instanceof TabButton) ) return;
+		/* Cancelled, so vanilla's press sound isn't played for it: played here. */
 		event.setCanceled(true);
+		event.getButton().playPressSound(Minecraft.getMinecraft().getSoundHandler());
 		((TabButton) event.getButton()).tab.click(Minecraft.getMinecraft());
 	}
 

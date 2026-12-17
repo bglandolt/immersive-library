@@ -36,7 +36,7 @@ repositories {
     }
 }
 dependencies {
-    implementation fg.deobf('bglandolt:immersivelibrary:1.0.0')
+    implementation fg.deobf('bglandolt:immersivelibrary:1.0.1')
 }
 ```
 
