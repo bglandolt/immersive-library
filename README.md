@@ -25,13 +25,13 @@ InventoryTabs.register(new InventoryTab("mymod:journal", 10) {
 
 ## Using it in a build
 
-Each version's jar is attached to a GitHub release tagged `v<version>`:
+Each version's jar is kept in `releases/` (so a build can fetch it with no account or token):
 
 ```groovy
 repositories {
     ivy {
-        url = 'https://github.com/bglandolt/immersive-library/releases/download/'
-        patternLayout { artifact 'v[revision]/[module]-1.12.2-[revision].[ext]' }
+        url = 'https://raw.githubusercontent.com/bglandolt/immersive-library/main/releases/'
+        patternLayout { artifact '[module]-1.12.2-[revision].[ext]' }
         metadataSources { artifact() }
         content { includeGroup 'bglandolt' }
     }
@@ -41,6 +41,7 @@ dependencies {
 }
 ```
 
-Building: Java 8, `./gradlew build`; the jar is `build/libs/immersivelibrary-1.12.2-<version>.jar`.
+Building: Java 8, `./gradlew build`; the jar is `build/libs/immersivelibrary-1.12.2-<version>.jar`. A new version: raise `version`
+in `build.gradle` and `VERSION` in `ImmersiveLibrary`, build, and add the jar to `releases/` (never replace an old one: builds pin a version).
 
 The tab art is a placeholder.
