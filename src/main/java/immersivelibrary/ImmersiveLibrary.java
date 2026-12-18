@@ -18,7 +18,9 @@ import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
  * <li>which mod a click belongs to (client.input.ClickClaims), so a struggle, a selector or an ability takes a click before a
  * combat mod swings with it. Client only;</li>
  * <li>poses that mods put players and mobs in, with rules for poses that meet and sent to every player who can see them
- * (api.Poses); drawn by Mo' Bends where it is installed.</li>
+ * (api.Poses); drawn by Mo' Bends where it is installed;</li>
+ * <li>what body each player is drawn in (api.PlayerForms): mods give players forms with a priority, the server decides the one
+ * body and every client draws that one, and a form's stand-in takes the player's pose (client.forms.StandIns).</li>
  * </ul>
  * Mo' Bends is optional: the library loads without it, and touches it only on a client that has it. Mods whose moves need it
  * (ToroQuest Revamped, Immersive Combat) require it themselves.
@@ -47,13 +49,18 @@ public class ImmersiveLibrary
 			net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new immersivelibrary.client.FogEvents());
 			net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new immersivelibrary.client.PoseEvents());
 			net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new immersivelibrary.client.FogFaceEvents());
+			net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new immersivelibrary.client.forms.FormEvents());
 		}
 	}
 
-	/** Every tab, by id, in the log: the names the config's tab order and hidden list take. And every click claimant, in the order asked. */
+	/**
+	 * Every tab, by id, in the log: the names the config's tab order and hidden list take. And every click claimant, in the
+	 * order asked, and every player form.
+	 */
 	@Mod.EventHandler
 	public void postInit(FMLPostInitializationEvent event)
 	{
+		immersivelibrary.api.PlayerForms.logForms();
 		if ( event.getSide().isClient() )
 		{
 			immersivelibrary.client.tabs.InventoryTabs.logTabs();
@@ -61,10 +68,11 @@ public class ImmersiveLibrary
 		}
 	}
 
-	/** A server stopped (a singleplayer world closed): it forgets the poses it sent. */
+	/** A server stopped (a singleplayer world closed): it forgets the poses it sent and the forms it gave. */
 	@Mod.EventHandler
 	public void serverStopped(FMLServerStoppedEvent event)
 	{
 		immersivelibrary.net.PoseSync.clear();
+		immersivelibrary.api.PlayerForms.clear(false);
 	}
 }

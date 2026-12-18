@@ -139,6 +139,40 @@ ClickClaims.register("mymod:struggle", ClickClaims.STRUGGLE, (mc, button) -> {
 
 Only mouse buttons: a key bound to attack or use on the keyboard stays each mod's own.
 
+## Player forms
+
+What body each player is drawn in, decided in one place (`api.PlayerForms`). The mod that draws a form declares it on
+both sides in pre-init, and says whether it keeps the player's own model (a centaur's rider) or replaces it with a
+stand-in (a wither skeleton, a werewolf, a sheep). Any mod gives a player a form on the server, from a source of its own
+(a keystone, a curse, a spell) and at a priority, and takes it back when the reason ends. The giver doesn't need the
+drawing mod: a form nobody declared is never anyone's body, so the player is drawn as themselves.
+
+Priorities: `LOOK` (100, a body the player chose: a keystone's), `TRANSFORMATION` (200, a change that comes over them:
+a werewolf at night, a bat form), `IMPOSED` (300, done to them: a polymorph). The player's body is the declared form with
+the highest priority they have, the one given first when two are level. The server decides it and sends each player's
+forms to the player and everyone who sees them; each client works out the same body. Each form's drawing draws only
+while `PlayerForms.isBody(player, form)`, and its rules (what the body can hold, ride, how it moves) apply only then.
+`keepsModel(player)` says whether the player's own model is drawn, which is when what a mod adds to it (ears, wings,
+eyes) is drawn and works. `PlayerFormEvent` is posted on both sides when a player's body changes. The log lists every
+form when the game starts.
+
+```java
+// The drawing mod, both sides, pre-init
+PlayerForms.declare("toroquest", "centaur", true);
+// Any mod, on the server
+PlayerForms.give(player, "toroquest:centaur", "bettercombat:keystone", PlayerForms.LOOK);
+PlayerForms.take(player, "toroquest:centaur", "bettercombat:keystone");
+// The drawing, client
+if ( !PlayerForms.isBody(player, "toroquest:centaur") ) return;
+```
+
+`client.forms.StandIns` keeps each player's stand-in for a form (made the first time, made again in a new world, dropped
+when the player leaves the form or the world closes), copies the player's pose onto it (`copyPose`, or its parts
+`copyPlace`, `copyTurn`, `copyLimbs`; and `copySwing`, `copyActiveHand`, `copyMotion`, `copyEquipment`), and has it take
+the player's poses (`Poses.poseAs`), so Mo' Bends poses the stand-in as the player's own moves pose the player.
+`PlayerForms.ghost(player, ticks)` and `isGhost` (client) mark a player drawn pale and see-through, whatever their
+body: each form's drawing honours it.
+
 ## Using it in a build
 
 The owner's mods are developed together in one fixed setup, and each is built against one local jar of this library:
