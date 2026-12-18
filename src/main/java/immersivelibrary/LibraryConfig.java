@@ -30,6 +30,17 @@ public class LibraryConfig
 		public boolean hideRecipeButton = true;
 	}
 
+	@Config.Name("Fog")
+	@Config.Comment("Fog that mods ask for (horde fog from Immersive Spawning, and later others).")
+	public static final FogSettings FOG = new FogSettings();
+
+	public static class FogSettings
+	{
+		@Config.Name("Show Fog From Mods")
+		@Config.Comment("Client side. Off: the fog looks as it would without this library.")
+		public boolean enabled = true;
+	}
+
 	@Mod.EventBusSubscriber(modid = ImmersiveLibrary.MODID)
 	public static class Sync
 	{
