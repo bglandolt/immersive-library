@@ -152,11 +152,20 @@ repositories {
     }
 }
 dependencies {
-    implementation fg.deobf('bglandolt:immersivelibrary:1.2.0')
+    implementation fg.deobf('bglandolt:immersivelibrary:1.2.0-SNAPSHOT')
 }
 ```
 
-Building: Java 8, `./gradlew build` (also runs the fog, fog face and pose tests); the jar is `build/libs/immersivelibrary-1.12.2-<version>.jar`. A new version: raise `version`
-in `build.gradle` and `VERSION` in `ImmersiveLibrary`, build, and add the jar to `releases/` (never replace an old one: builds pin a version).
+Building: Java 8, `./gradlew build` (also runs the fog, fog face and pose tests); the jar is `build/libs/immersivelibrary-1.12.2-<version>.jar`.
+
+While Immersive Combat, ToroQuest Revamped and Immersive Spawning are developed together, the library has one development
+version, `1.2.0-SNAPSHOT`, and no separate releases. Its jar in `releases/` is replaced as work lands, and its manifest's
+`Git-Commit` names the commit it was built from (`unzip -p <jar> META-INF/MANIFEST.MF`). Two things follow:
+- Gradle keeps a jar it has fetched from `releases/` and doesn't look for a newer one under the same version, so a mod
+  picks up a replaced jar only when built with `--refresh-dependencies`.
+- A `-SNAPSHOT` sorts before its release, so a mod requires `immersivelibrary@[1.1.0,)` or `@[1.2.0-SNAPSHOT,)`, never
+  `@[1.2.0,)`, which would refuse this jar.
+
+The jars of the earlier versions (1.0.0 to 1.0.2) stay in `releases/`: builds pin a version.
 
 The tab art is a placeholder.

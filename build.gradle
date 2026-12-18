@@ -11,7 +11,9 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 
-version = '1.2.0'
+// One development version while the mods are built together: its jar in releases/ is replaced as work lands, and the
+// manifest's Git-Commit names the exact commit each jar was built from.
+version = '1.2.0-SNAPSHOT'
 group = 'bglandolt'
 // The release jar is immersivelibrary-1.12.2-<version>.jar: the name the other mods' builds fetch from this repository's GitHub releases.
 archivesBaseName = 'immersivelibrary-1.12.2'
@@ -63,6 +65,23 @@ processResources {
     inputs.property 'version', project.version
     filesMatching('mcmod.info') {
         expand 'version': project.version, 'mcversion': '1.12.2'
+    }
+}
+
+// The commit this jar is built from, in its manifest (Git-Commit), with "-dirty" when the tree had changes not committed.
+def gitCommit = {
+    try {
+        def head = 'git rev-parse --short HEAD'.execute(null, projectDir).text.trim()
+        def dirty = !'git status --porcelain'.execute(null, projectDir).text.trim().isEmpty()
+        return head ? head + (dirty ? '-dirty' : '') : 'unknown'
+    } catch (Exception e) {
+        return 'unknown'
+    }
+}()
+
+jar {
+    manifest {
+        attributes('Implementation-Title': 'Immersive Library', 'Implementation-Version': project.version, 'Git-Commit': gitCommit)
     }
 }
 
