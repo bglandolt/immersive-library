@@ -41,6 +41,17 @@ public class LibraryConfig
 		public boolean enabled = true;
 	}
 
+	@Config.Name("Poses")
+	@Config.Comment("Poses that mods put players and mobs in, drawn by Mo' Bends (Immersive Combat's moves, and later others).")
+	public static final PoseSettings POSES = new PoseSettings();
+
+	public static class PoseSettings
+	{
+		@Config.Name("Show Poses From Mods")
+		@Config.Comment("Client side. Off: Mo' Bends draws players and mobs as it would without these mods' poses.")
+		public boolean enabled = true;
+	}
+
 	@Mod.EventBusSubscriber(modid = ImmersiveLibrary.MODID)
 	public static class Sync
 	{

@@ -11,7 +11,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 
-version = '1.1.0'
+version = '1.2.0'
 group = 'bglandolt'
 // The release jar is immersivelibrary-1.12.2-<version>.jar: the name the other mods' builds fetch from this repository's GitHub releases.
 archivesBaseName = 'immersivelibrary-1.12.2'
@@ -21,6 +21,9 @@ tasks.withType(JavaCompile) { options.encoding = 'UTF-8' }
 
 minecraft {
     mappings channel: 'snapshot', version: '20171003-1.12'
+    // Mo' Bends' own access transformer, for development runs only (see the file). -PreleaseCompile leaves it out, so code that
+    // reaches a vanilla field only Mo' Bends opens fails to compile instead of crashing a dedicated server.
+    if (!project.hasProperty('releaseCompile')) accessTransformer file('gradle/dev_access_transformer.cfg')
     runs {
         client {
             workingDirectory project.file('run')
@@ -48,6 +51,9 @@ dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
     // Optional: JEI 4.16.1.302, the last for 1.12.2. Compiled against only, so its item list keeps clear of the tabs where it is installed (compat.JeiTabs).
     compileOnly fg.deobf('curse.maven:jei-238222:3043174')
+    // Required: Mo' Bends 2.0.0-alpha.3 for 1.12.2 (MIT), the version TQR and Immersive Combat build against. Poses (api.Poses)
+    // reach it through its addon API only (goblinbob.mobends.core.addon).
+    implementation fg.deobf('curse.maven:mo-bends-231347:9564840')
     testImplementation 'junit:junit:4.12'
 }
 

@@ -2,10 +2,11 @@
   {
     "modid": "immersivelibrary",
     "name": "Immersive Library",
-    "description": "Shared pieces for the Immersive mods and ToroQuest Revamped: tabs on the right edge of the inventory, and fog several mods can ask for at once.",
+    "description": "Shared pieces for the Immersive mods and ToroQuest Revamped: tabs on the right edge of the inventory, fog several mods can ask for at once, and poses mods put players and mobs in, drawn by Mo' Bends.",
     "version": "${version}",
     "mcversion": "${mcversion}",
     "authorList": ["bglandolt"],
-    "dependencies": []
+    "requiredMods": ["mobends"],
+    "dependencies": ["mobends"]
   }
 ]
