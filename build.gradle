@@ -11,7 +11,7 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 
-version = '1.0.2'
+version = '1.1.0'
 group = 'bglandolt'
 // The release jar is immersivelibrary-1.12.2-<version>.jar: the name the other mods' builds fetch from this repository's GitHub releases.
 archivesBaseName = 'immersivelibrary-1.12.2'

@@ -25,6 +25,28 @@ InventoryTabs.register(new InventoryTab("mymod:journal", 10) {
 });
 ```
 
+## Click claims
+
+Which mod a press of the attack or use mouse button belongs to, decided in one place. A mod registers a claimant with a
+rank on the client during loading. Each press in game (no screen open) is offered to the claimants, highest rank first.
+The first one that claims it acts on it, the press is cancelled, and no other claimant is asked. A press nobody claims
+goes on to vanilla and every other mod as before. Releases are never claimed.
+
+Ranks: `STRUGGLE` (300, a player held fast), `MENU` (200, a selector open in the world), `ABILITY` (100, a click that
+fires an ability on what is aimed at). A mod that acts on every click, as a combat mod does, doesn't register: it leaves
+a press alone when `ClickClaims.isClaimed(event)` says another mod took it. The log lists every claimant when the game
+starts.
+
+```java
+ClickClaims.register("mymod:struggle", ClickClaims.STRUGGLE, (mc, button) -> {
+    if ( !heldFast(mc.player) ) return false;
+    struggle(mc);
+    return true;
+});
+```
+
+Only mouse buttons: a key bound to attack or use on the keyboard stays each mod's own.
+
 ## Using it in a build
 
 Each version's jar is kept in `releases/` (so a build can fetch it with no account or token):
@@ -38,7 +60,7 @@ repositories {
     }
 }
 dependencies {
-    implementation fg.deobf('bglandolt:immersivelibrary:1.0.2')
+    implementation fg.deobf('bglandolt:immersivelibrary:1.1.0')
 }
 ```
 
