@@ -35,7 +35,7 @@ public final class FormEvents
 
 	private static void told(FormMessage message)
 	{
-		FormGrants grants = FormGrants.of(message.forms, message.priorities);
+		FormGrants grants = FormGrants.of(message.forms, message.priorities, message.values);
 		String before = PlayerForms.fromServer(message.entityId, grants);
 		World world = Minecraft.getMinecraft().world;
 		Entity entity = world == null ? null : world.getEntityByID(message.entityId);

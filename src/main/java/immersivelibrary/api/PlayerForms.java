@@ -3,7 +3,9 @@ package immersivelibrary.api;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.annotation.Nullable;
@@ -36,9 +38,16 @@ import net.minecraftforge.common.MinecraftForge;
  * only then.
  *
  * <h3>Attachments</h3>
- * A form either keeps the player's own model, changed (a centaur's rider, raised onto a horse), or replaces it (a
- * stand-in: a wither skeleton, a werewolf, a sheep). What a mod adds to the player's model (ears, wings, glowing eyes)
- * is drawn, and works, only while the model is: {@link #keepsModel}.
+ * A form either keeps the player's own model, changed (a centaur's rider, raised onto a horse; a giant), or replaces it
+ * (a stand-in: a wither skeleton, a werewolf, a sheep). What is added to the player's model (ears, wings, glowing eyes)
+ * is an attachment: declared by the mod that draws it ({@link #declareAttachment}), given and taken on the server as a
+ * form is ({@link #attach}, {@link #detach}), never a body, and as many at once as the player is given. It is drawn,
+ * and works, only while the player's model is ({@link #wears}, {@link #keepsModel}).
+ *
+ * <h3>Values and cues</h3>
+ * A form or attachment can be given with a value ({@link #give(EntityPlayer, String, String, int, float)}): how big a
+ * giant is, for its drawing to read ({@link #value}). A client can cue a moment in a player's drawing ({@link #cue}: a
+ * wing beat), which the drawing mod hears as a {@link PlayerFormCueEvent}.
  *
  * <h3>Drawing a stand-in</h3>
  * {@code immersivelibrary.client.forms.StandIns} keeps each player's stand-in entity, copies the player's pose onto it,
@@ -49,7 +58,7 @@ import net.minecraftforge.common.MinecraftForge;
 public final class PlayerForms
 {
 	/** Goes up by one when something is added here. */
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
 
 	/** A body the player chose: a keystone's (a centaur, a wither skeleton). */
 	public static final int LOOK = 100;
@@ -58,8 +67,10 @@ public final class PlayerForms
 	/** Done to the player against their will: a polymorph. Above everything the player chose or carries. */
 	public static final int IMPOSED = 300;
 
-	/* Every form declared, by key ("modid:name"): whether it keeps the player's own model */
+	/* Every body declared, by key ("modid:name"): whether it keeps the player's own model */
 	private static final Map<String, Boolean> DECLARED = new LinkedHashMap<>();
+	/* Every attachment declared */
+	private static final Set<String> ATTACHMENTS = new LinkedHashSet<>();
 
 	/* Server thread: each player's forms, by their UUID, so they last through death and a change of dimension */
 	private static final Map<UUID, FormGrants> SERVER = new HashMap<>();
@@ -82,7 +93,7 @@ public final class PlayerForms
 	public static synchronized boolean declare(String modId, String name, boolean keepsModel)
 	{
 		String key = key(modId, name);
-		if (DECLARED.containsKey(key))
+		if (DECLARED.containsKey(key) || ATTACHMENTS.contains(key))
 		{
 			return false;
 		}
@@ -90,16 +101,46 @@ public final class PlayerForms
 		return true;
 	}
 
-	/** Whether some mod draws this form ("modid:name"). */
-	public static synchronized boolean isDeclared(String form)
+	/** Declares an attachment this mod draws on the player's model: "modid:name". On both sides, in pre-init. Whether it is new. */
+	public static synchronized boolean declareAttachment(String modId, String name)
 	{
-		return DECLARED.containsKey(form);
+		String key = key(modId, name);
+		if (DECLARED.containsKey(key) || ATTACHMENTS.contains(key))
+		{
+			return false;
+		}
+		ATTACHMENTS.add(key);
+		return true;
 	}
 
-	/** Every form declared, with whether it keeps the player's model. */
+	/** Whether some mod draws this form or attachment ("modid:name"). */
+	public static synchronized boolean isDeclared(String form)
+	{
+		return DECLARED.containsKey(form) || ATTACHMENTS.contains(form);
+	}
+
+	/** Whether this is a declared attachment. */
+	public static synchronized boolean isAttachment(String form)
+	{
+		return ATTACHMENTS.contains(form);
+	}
+
+	/** Every body declared, with whether it keeps the player's model. */
 	public static synchronized Map<String, Boolean> declared()
 	{
 		return Collections.unmodifiableMap(new LinkedHashMap<>(DECLARED));
+	}
+
+	/** Every attachment declared. */
+	public static synchronized Set<String> attachments()
+	{
+		return Collections.unmodifiableSet(new LinkedHashSet<>(ATTACHMENTS));
+	}
+
+	/* Whether this is a declared body (an attachment never is one) */
+	private static synchronized boolean isBodyForm(String form)
+	{
+		return DECLARED.containsKey(form);
 	}
 
 	/** "modid:name". */
@@ -121,15 +162,33 @@ public final class PlayerForms
 	 */
 	public static void give(EntityPlayer player, String form, String source, int priority)
 	{
+		give(player, form, source, priority, 1.0F);
+	}
+
+	/** Server: as {@link #give(EntityPlayer, String, String, int)}, with a value for the form's drawing ({@link #value}). */
+	public static void give(EntityPlayer player, String form, String source, int priority, float value)
+	{
 		if (onServer(player))
 		{
 			FormGrants grants = SERVER.computeIfAbsent(player.getUniqueID(), id -> new FormGrants());
-			String before = grants.body(PlayerForms::isDeclared);
-			if (grants.give(form, source, priority))
+			String before = grants.body(PlayerForms::isBodyForm);
+			if (grants.give(form, source, priority, value))
 			{
 				changed(player, grants, before);
 			}
 		}
+	}
+
+	/** Server: gives the player an attachment ("modid:name") from {@code source}. Every client that sees the player is told. */
+	public static void attach(EntityPlayer player, String attachment, String source)
+	{
+		give(player, attachment, source, 0, 1.0F);
+	}
+
+	/** Server: takes back the attachment {@code source} gave. */
+	public static void detach(EntityPlayer player, String attachment, String source)
+	{
+		take(player, attachment, source);
 	}
 
 	/** Server: takes back the form {@code source} gave. */
@@ -138,7 +197,7 @@ public final class PlayerForms
 		FormGrants grants = onServer(player) ? SERVER.get(player.getUniqueID()) : null;
 		if (grants != null)
 		{
-			String before = grants.body(PlayerForms::isDeclared);
+			String before = grants.body(PlayerForms::isBodyForm);
 			if (grants.take(form, source))
 			{
 				changed(player, grants, before);
@@ -146,13 +205,13 @@ public final class PlayerForms
 		}
 	}
 
-	/** Server: takes back every form {@code source} gave. */
+	/** Server: takes back every form and attachment {@code source} gave. */
 	public static void takeAll(EntityPlayer player, String source)
 	{
 		FormGrants grants = onServer(player) ? SERVER.get(player.getUniqueID()) : null;
 		if (grants != null)
 		{
-			String before = grants.body(PlayerForms::isDeclared);
+			String before = grants.body(PlayerForms::isBodyForm);
 			if (grants.takeAll(source))
 			{
 				changed(player, grants, before);
@@ -174,7 +233,7 @@ public final class PlayerForms
 	public static String body(EntityPlayer player)
 	{
 		FormGrants grants = grants(player);
-		return grants == null ? null : grants.body(PlayerForms::isDeclared);
+		return grants == null ? null : grants.body(PlayerForms::isBodyForm);
 	}
 
 	/** Both sides: whether this form is the player's body: its drawing draws them, its rules apply. */
@@ -200,11 +259,25 @@ public final class PlayerForms
 		}
 	}
 
+	/** Both sides: whether the player wears this attachment now: given, declared, and on their own model ({@link #keepsModel}). */
+	public static boolean wears(EntityPlayer player, String attachment)
+	{
+		FormGrants grants = grants(player);
+		return grants != null && grants.has(attachment) && isAttachment(attachment) && keepsModel(player);
+	}
+
+	/** Both sides: the value the form or attachment was given with (its highest-priority grant's), or 1 if the player doesn't have it. */
+	public static float value(EntityPlayer player, String form)
+	{
+		FormGrants grants = grants(player);
+		return grants == null ? 1.0F : grants.value(form, 1.0F);
+	}
+
 	/** Both sides: whether a form given now at this priority would be the player's body (nothing they have is level or above). */
 	public static boolean couldTake(EntityPlayer player, int priority)
 	{
 		FormGrants grants = grants(player);
-		return grants == null || grants.highest(PlayerForms::isDeclared) < priority;
+		return grants == null || grants.highest(PlayerForms::isBodyForm) < priority;
 	}
 
 	/* ------------------------------------------------------------------------------------------------------------------ */
@@ -234,6 +307,18 @@ public final class PlayerForms
 		return until != null && player.world.getTotalWorldTime() < until;
 	}
 
+	/**
+	 * Client: a moment in the player's drawing, named by the mod that draws it ("modid:name": a wing beat), for whoever
+	 * draws them to show: posted as a {@link PlayerFormCueEvent}. Ignored on the server.
+	 */
+	public static void cue(EntityPlayer player, String cue)
+	{
+		if (player != null && player.world != null && player.world.isRemote)
+		{
+			MinecraftForge.EVENT_BUS.post(new PlayerFormCueEvent(player, cue));
+		}
+	}
+
 	/* ------------------------------------------------------------------------------------------------------------------ */
 
 	/** The library's own: a client is told a player's forms. Client thread. */
@@ -241,7 +326,7 @@ public final class PlayerForms
 	public static String fromServer(int entityId, FormGrants grants)
 	{
 		FormGrants old = grants.isEmpty() ? CLIENT.remove(entityId) : CLIENT.put(entityId, grants);
-		return old == null ? null : old.body(PlayerForms::isDeclared);
+		return old == null ? null : old.body(PlayerForms::isBodyForm);
 	}
 
 	/** The library's own: the server's forms of this player (for sending), or null. Server thread. */
@@ -285,6 +370,10 @@ public final class PlayerForms
 		{
 			ImmersiveLibrary.LOG.info("Player form: {} ({})", entry.getKey(), entry.getValue() ? "keeps the player's model" : "a stand-in");
 		}
+		for (String attachment : ATTACHMENTS)
+		{
+			ImmersiveLibrary.LOG.info("Player form attachment: {}", attachment);
+		}
 	}
 
 	@Nullable
@@ -322,7 +411,7 @@ public final class PlayerForms
 			SERVER.remove(player.getUniqueID());
 		}
 		FormSync.send(player, grants);
-		String after = grants.body(PlayerForms::isDeclared);
+		String after = grants.body(PlayerForms::isBodyForm);
 		if (before == null ? after != null : !before.equals(after))
 		{
 			MinecraftForge.EVENT_BUS.post(new PlayerFormEvent(player, before, after));

@@ -166,6 +166,19 @@ PlayerForms.take(player, "toroquest:centaur", "bettercombat:keystone");
 if ( !PlayerForms.isBody(player, "toroquest:centaur") ) return;
 ```
 
+What is added to the player's own model (ears, wings, glowing eyes) is an attachment: declared with
+`declareAttachment`, given and taken on the server with `attach` and `detach`, never a body, and as many at once as
+the player is given. Its drawing draws while `PlayerForms.wears(player, attachment)`: given, and on the player's own
+model. A form or attachment can carry a value (`give(player, form, source, priority, value)`, read with
+`value(player, form)`: how big a giant is). A client can cue a moment in a player's drawing (`PlayerForms.cue(player,
+"modid:name")`, a wing beat); the drawing mod hears it as a `PlayerFormCueEvent`.
+
+```java
+PlayerForms.declareAttachment("toroquest", "elf_ears");               // the drawing mod, both sides
+PlayerForms.attach(player, "toroquest:elf_ears", "bettercombat:keystone"); // any mod, server
+if ( !PlayerForms.wears(player, "toroquest:elf_ears") ) return;       // the drawing, client
+```
+
 `client.forms.StandIns` keeps each player's stand-in for a form (made the first time, made again in a new world, dropped
 when the player leaves the form or the world closes), copies the player's pose onto it (`copyPose`, or its parts
 `copyPlace`, `copyTurn`, `copyLimbs`; and `copySwing`, `copyActiveHand`, `copyMotion`, `copyEquipment`), and has it take

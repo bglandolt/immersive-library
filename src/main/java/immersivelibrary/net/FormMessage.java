@@ -10,7 +10,7 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
-/** Server to client: every form a player has now, each with its priority (none: drawn as themselves). */
+/** Server to client: every form a player has now, each with its priority and value (none: drawn as themselves). */
 public final class FormMessage implements IMessage
 {
 	/* More than any player is ever given; a longer list is cut here */
@@ -19,6 +19,7 @@ public final class FormMessage implements IMessage
 	public int entityId;
 	public List<String> forms = new ArrayList<>();
 	public List<Integer> priorities = new ArrayList<>();
+	public List<Float> values = new ArrayList<>();
 
 	public FormMessage()
 	{
@@ -31,6 +32,7 @@ public final class FormMessage implements IMessage
 		{
 			this.forms.add(grant.form);
 			this.priorities.add(grant.priority);
+			this.values.add(grant.value);
 		}
 	}
 
@@ -43,6 +45,7 @@ public final class FormMessage implements IMessage
 		{
 			this.forms.add(ByteBufUtils.readUTF8String(buf));
 			this.priorities.add(buf.readInt());
+			this.values.add(buf.readFloat());
 		}
 	}
 
@@ -56,6 +59,7 @@ public final class FormMessage implements IMessage
 		{
 			ByteBufUtils.writeUTF8String(buf, this.forms.get(i));
 			buf.writeInt(this.priorities.get(i));
+			buf.writeFloat(this.values.get(i));
 		}
 	}
 

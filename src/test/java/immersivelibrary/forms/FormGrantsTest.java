@@ -82,8 +82,39 @@ public class FormGrantsTest
 	@Test
 	public void theClientsCopyPicksTheSameBody()
 	{
-		FormGrants g = FormGrants.of(Arrays.asList("a:x", "a:y", "a:z"), Arrays.asList(100, 300, 300));
+		FormGrants g = FormGrants.of(Arrays.asList("a:x", "a:y", "a:z"), Arrays.asList(100, 300, 300), Arrays.asList(1.0F, 2.0F, 3.0F));
 		assertEquals("a:y", g.body(ALL));
 		assertEquals(300, g.highest(ALL));
+		assertEquals(2.0F, g.value("a:y", 1.0F), 0.0F);
+	}
+
+	@Test
+	public void aValueIsTheHighestGrants()
+	{
+		FormGrants g = new FormGrants();
+		assertEquals(1.0F, g.value("a:giant", 1.0F), 0.0F);
+		assertTrue(g.give("a:giant", "low", 100, 1.2F));
+		assertTrue(g.give("a:giant", "high", 200, 1.5F));
+		assertTrue(g.give("a:giant", "level", 200, 1.9F));
+		assertEquals(1.5F, g.value("a:giant", 1.0F), 0.0F);
+		assertFalse(g.give("a:giant", "low", 100, 1.2F));
+		assertTrue(g.give("a:giant", "low", 100, 1.3F));
+		assertTrue(g.take("a:giant", "high"));
+		assertEquals(1.9F, g.value("a:giant", 1.0F), 0.0F);
+	}
+
+	@Test
+	public void attachmentsAreNeverTheBody()
+	{
+		FormGrants g = new FormGrants();
+		g.give("a:ears", "keystone", 0);
+		g.give("a:wings", "keystone", 0);
+		g.give("a:giant", "keystone", 100);
+		assertEquals("a:giant", g.body(form -> form.equals("a:giant")));
+		assertEquals(null, new FormGrants().body(form -> false));
+		assertTrue(g.has("a:ears"));
+		assertTrue(g.has("a:wings"));
+		assertTrue(g.takeAll("keystone"));
+		assertFalse(g.has("a:ears"));
 	}
 }
