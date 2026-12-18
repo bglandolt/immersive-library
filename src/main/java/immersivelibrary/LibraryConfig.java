@@ -30,6 +30,32 @@ public class LibraryConfig
 		public boolean hideRecipeButton = true;
 	}
 
+	@Config.Name("Fog")
+	@Config.Comment("Fog that mods ask for (horde fog from Immersive Spawning, and later others).")
+	public static final FogSettings FOG = new FogSettings();
+
+	public static class FogSettings
+	{
+		@Config.Name("Show Fog From Mods")
+		@Config.Comment("Client side. Off: the fog looks as it would without this library.")
+		public boolean enabled = true;
+
+		@Config.Name("Show Fog Faces")
+		@Config.Comment("Client side. Off: no faces come out of the fog, whichever mod asks (ToroQuest's haunting, and later others).")
+		public boolean faces = true;
+	}
+
+	@Config.Name("Poses")
+	@Config.Comment("Poses that mods put players and mobs in (Immersive Combat's moves, and later others), drawn by Mo' Bends where it is installed.")
+	public static final PoseSettings POSES = new PoseSettings();
+
+	public static class PoseSettings
+	{
+		@Config.Name("Show Poses From Mods")
+		@Config.Comment("Client side. Off: Mo' Bends draws players and mobs as it would without these mods' poses.")
+		public boolean enabled = true;
+	}
+
 	@Mod.EventBusSubscriber(modid = ImmersiveLibrary.MODID)
 	public static class Sync
 	{

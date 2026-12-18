@@ -11,7 +11,9 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 
-version = '1.0.2'
+// One development version while the mods are built together: its jar in releases/ is replaced as work lands, and the
+// manifest's Git-Commit names the exact commit each jar was built from.
+version = '1.2.0-SNAPSHOT'
 group = 'bglandolt'
 // The release jar is immersivelibrary-1.12.2-<version>.jar: the name the other mods' builds fetch from this repository's GitHub releases.
 archivesBaseName = 'immersivelibrary-1.12.2'
@@ -21,6 +23,9 @@ tasks.withType(JavaCompile) { options.encoding = 'UTF-8' }
 
 minecraft {
     mappings channel: 'snapshot', version: '20171003-1.12'
+    // Mo' Bends' own access transformer, for development runs only (see the file). -PreleaseCompile leaves it out, so code that
+    // reaches a vanilla field only Mo' Bends opens fails to compile instead of crashing a dedicated server.
+    if (!project.hasProperty('releaseCompile')) accessTransformer file('gradle/dev_access_transformer.cfg')
     runs {
         client {
             workingDirectory project.file('run')
@@ -48,12 +53,35 @@ dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
     // Optional: JEI 4.16.1.302, the last for 1.12.2. Compiled against only, so its item list keeps clear of the tabs where it is installed (compat.JeiTabs).
     compileOnly fg.deobf('curse.maven:jei-238222:3043174')
+    // Optional: Mo' Bends 2.0.0-alpha.3 for 1.12.2 (MIT), the version TQR and Immersive Combat build against. Compiled against
+    // only, so the jar works without it; only client.mobends.MoBendsPoses names it (its addon API), and only once Loader says
+    // Mo' Bends is there. runtimeOnly puts it in development runs; leave that line out to try the library without it.
+    compileOnly fg.deobf('curse.maven:mo-bends-231347:9564840')
+    runtimeOnly fg.deobf('curse.maven:mo-bends-231347:9564840')
+    testImplementation 'junit:junit:4.12'
 }
 
 processResources {
     inputs.property 'version', project.version
     filesMatching('mcmod.info') {
         expand 'version': project.version, 'mcversion': '1.12.2'
+    }
+}
+
+// The commit this jar is built from, in its manifest (Git-Commit), with "-dirty" when the tree had changes not committed.
+def gitCommit = {
+    try {
+        def head = 'git rev-parse --short HEAD'.execute(null, projectDir).text.trim()
+        def dirty = !'git status --porcelain'.execute(null, projectDir).text.trim().isEmpty()
+        return head ? head + (dirty ? '-dirty' : '') : 'unknown'
+    } catch (Exception e) {
+        return 'unknown'
+    }
+}()
+
+jar {
+    manifest {
+        attributes('Implementation-Title': 'Immersive Library', 'Implementation-Version': project.version, 'Git-Commit': gitCommit)
     }
 }
 
