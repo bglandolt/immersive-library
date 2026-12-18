@@ -7,35 +7,52 @@ import java.util.Map;
 import java.util.Set;
 
 import immersivelibrary.ImmersiveLibrary;
+import immersivelibrary.pose.PoseDef;
 import immersivelibrary.pose.PoseNames;
+import immersivelibrary.pose.PoseParts;
 import immersivelibrary.pose.PoseStore;
 import net.minecraft.entity.Entity;
 import net.minecraftforge.fml.common.FMLCommonHandler;
+import net.minecraftforge.fml.common.Loader;
 import net.minecraftforge.fml.relauncher.Side;
 
 /**
- * Poses that a mod puts players and mobs in, drawn by Mo' Bends (which this library requires). A mod declares its
- * poses once, then starts and stops them on entities on the client; Mo' Bends animators and extensions read each one
- * by name, and blend the bones themselves:
+ * Poses that a mod puts players and mobs in. The library holds the shared part only: which entity is in which pose,
+ * how far each has faded in, the rules for poses that meet on one body part, and sending them to the players who can
+ * see the entity. Each mod keeps its own moves: the animation JSON (or its own drawing) and when a move starts.
+ *
+ * <h3>Who draws them</h3>
+ * When Mo' Bends 2.0.0-alpha.3 or later is installed, its animators and extensions read each pose by name, and blend
+ * the bones themselves:
  * <ul>
  * <li>{@code {"modid:name": []}}: how far the entity is in the pose, 0-1, faded in and out smoothly;</li>
  * <li>{@code {"modid:name_ticks": []}}: ticks since it started, for a pose that plays through (a lunge, a bow).</li>
  * </ul>
  * Both apply to every living entity, players included, so one extension of {@code mobends:player} (a JSON file in the
- * mod's own resources, {@code assets/<modid>/bends/extensions/}) can pose the player for a mod's move, and a mob's
- * model definition or animator can read them too. The library holds no animations itself: each mod ships its own JSON.
+ * mod's own resources, {@code assets/<modid>/bends/extensions/}) can pose the player for a mod's move. Mo' Bends is
+ * optional for the library: without it every call here still works, and {@link #weight} still reads each pose for a
+ * mod's own drawing (first person, a model of its own), but nothing else draws them. A mod whose moves need Mo' Bends
+ * requires it itself. The library never loads a Mo' Bends class unless Mo' Bends is installed and this is a client.
  *
- * <p>How to use it:</p>
+ * <h3>When poses meet</h3>
+ * Each pose is declared with the parts it moves ({@link PoseParts}), a priority ({@link #AMBIENT}, {@link #ACTION},
+ * {@link #REACTION}, or a number between) and a longest hold. A pose can't start over a higher-priority pose on a part
+ * it moves; it interrupts the same or lower priority there, cross-fading, so two poses never both pull a bone at
+ * full strength; a pose with a longest hold stops by itself. {@link PoseStore} has the rules in full.
+ *
+ * <h3>How to use it</h3>
  * <ol>
- * <li>In pre-init, on both sides: {@link #declare}{@code ("bettercombat", "parry")}. Mo' Bends reads the names when
- * it starts, so a pose declared later is turned away.</li>
- * <li>On the client's main thread, when the entity starts or stops the move: {@link #start}, {@link #stop}. What a
- * remote player or a mob is doing reaches each client however the mod already sends it; this library sends nothing.</li>
+ * <li>In pre-init, on both sides: {@link #declare}{@code ("bettercombat", "parry", PoseParts.UPPER, Poses.ACTION, 40)}.
+ * Mo' Bends reads the names when it starts, so a pose declared later is turned away.</li>
+ * <li>When the move starts or stops: {@link #start}, {@link #stop}. On the client, it poses the entity on this client
+ * only (the player's own move, shown at once). On the server, it is sent to every player near enough to see the
+ * entity (tracking it) whose client has the library, and to the entity itself if it is a player; a player who comes
+ * near later is sent the poses still playing, part way through. {@link #startForOthers} and {@link #stopForOthers}
+ * leave out the player themself, for a move their own client already posed.</li>
  * </ol>
  *
- * <p>Off the client (a dedicated server, or the integrated server's thread), start and stop do nothing. Players can
- * turn every pose off on their client (config: Poses &gt; Show Poses From Mods): the poses then read 0. Leaving a world
- * clears them all.</p>
+ * <p>Players can turn every pose off on their client (config: Poses &gt; Show Poses From Mods): the poses then read
+ * 0. Leaving a world clears them all.</p>
  *
  * <p>This class is the library's promise to other mods: methods here are only ever added to, never changed.</p>
  */
@@ -44,81 +61,112 @@ public final class Poses
 	/** Goes up by one when something is added here. */
 	public static final int VERSION = 1;
 
+	/** Idle and talk: anything else takes the part. */
+	public static final int AMBIENT = 100;
+	/** A move the entity chose: an attack, a parry, a cast. */
+	public static final int ACTION = 200;
+	/** Something done to the entity: a stagger, being held, being thrown. Nothing the entity chooses cuts in. */
+	public static final int REACTION = 300;
+
 	/** Every pose on this client. Client main thread only. */
 	private static final PoseStore CLIENT = new PoseStore();
-	/** Every pose declared, by mod id. */
-	private static final Map<String, Set<String>> DECLARED = new LinkedHashMap<>();
+	/** Every pose declared, by key ("modid:name"). */
+	private static final Map<String, PoseDef> DECLARED = new LinkedHashMap<>();
 
 	private Poses()
 	{
 	}
 
-	/**
-	 * Declares a pose for Mo' Bends to read as "modid:name". Call in pre-init, on both sides. The name is snake_case,
-	 * starts with a letter, is at most 32 long and doesn't end in "_ticks". Returns false for a bad name, or once Mo'
-	 * Bends no longer takes new names (its animators have started loading), and logs why. Declaring a pose twice is fine.
-	 */
-	public static synchronized boolean declare(String modId, String name)
+	/** Declares a pose of the whole body at {@link #ACTION} priority, held until stopped. */
+	public static boolean declare(String modId, String name)
 	{
-		if (!PoseNames.validModId(modId) || !PoseNames.validName(name))
+		return declare(modId, name, PoseParts.WHOLE, ACTION, 0);
+	}
+
+	/**
+	 * Declares a pose: the parts it moves ({@link PoseParts}), its priority (0-1000) and the longest it holds before it
+	 * stops by itself ({@code maxTicks}, at most 6000; 0 for until stopped). Call in pre-init, on both sides, with the
+	 * same values on both. The name is snake_case, starts with a letter, is at most 32 long and doesn't end in
+	 * "_ticks". Returns false for a bad name or parts, for a pose declared before with other values, or once Mo' Bends
+	 * no longer takes new names (its animators have started loading), and logs why. Declaring a pose twice the same
+	 * way is fine.
+	 */
+	public static synchronized boolean declare(String modId, String name, int parts, int priority, int maxTicks)
+	{
+		if (!PoseNames.validModId(modId) || !PoseNames.validName(name) || !PoseParts.valid(parts))
 		{
-			ImmersiveLibrary.LOG.warn("Pose '{}' of mod '{}' not declared: a mod id and a snake_case name are needed.", name, modId);
+			ImmersiveLibrary.LOG.warn("Pose '{}' of mod '{}' not declared: a mod id, a snake_case name and its parts are needed.", name, modId);
 			return false;
 		}
-		Set<String> names = DECLARED.get(modId);
-		if (names != null && names.contains(name))
+		String key = PoseNames.key(modId, name);
+		PoseDef def = new PoseDef(parts, priority, maxTicks);
+		PoseDef was = DECLARED.get(key);
+		if (was != null)
 		{
-			return true;
+			if (!was.same(def))
+			{
+				ImmersiveLibrary.LOG.warn("Pose '{}' not declared again: it was declared before with other parts, priority or hold.", key);
+			}
+			return was.same(def);
 		}
-		if (FMLCommonHandler.instance().getSide() == Side.CLIENT && !immersivelibrary.client.mobends.MoBendsPoses.declare(modId, name))
+		if (FMLCommonHandler.instance().getSide() == Side.CLIENT && Loader.isModLoaded(ImmersiveLibrary.MOBENDS)
+				&& !immersivelibrary.client.mobends.MoBendsPoses.declare(modId, name))
 		{
-			ImmersiveLibrary.LOG.warn("Pose '{}:{}' not declared: Mo' Bends no longer takes new names. Declare poses in pre-init.", modId, name);
+			ImmersiveLibrary.LOG.warn("Pose '{}' not declared: Mo' Bends no longer takes new names. Declare poses in pre-init.", key);
 			return false;
 		}
-		if (names == null)
-		{
-			names = new LinkedHashSet<>();
-			DECLARED.put(modId, names);
-		}
-		names.add(name);
+		DECLARED.put(key, def);
 		return true;
 	}
 
 	/** True when the pose has been declared. */
 	public static synchronized boolean isDeclared(String modId, String name)
 	{
-		Set<String> names = DECLARED.get(modId);
-		return names != null && names.contains(name);
+		return DECLARED.containsKey(PoseNames.key(modId, name));
 	}
 
 	/** The poses one mod has declared, in the order it declared them. */
 	public static synchronized Set<String> declared(String modId)
 	{
-		Set<String> names = DECLARED.get(modId);
-		return names == null ? Collections.<String>emptySet() : Collections.unmodifiableSet(new LinkedHashSet<>(names));
+		Set<String> names = new LinkedHashSet<>();
+		String prefix = modId + ":";
+		for (String key : DECLARED.keySet())
+		{
+			if (key.startsWith(prefix))
+			{
+				names.add(key.substring(prefix.length()));
+			}
+		}
+		return Collections.unmodifiableSet(names);
 	}
 
 	/**
-	 * Puts the entity in a declared pose, fading in over {@code fadeInTicks} (0: at once, at most 200). Starting a pose
-	 * that is playing keeps it; starting one that is fading out plays it again from its first tick. Returns false off
-	 * the client, for a pose not declared, or when too many are playing (1024 entities, 16 poses on one).
+	 * Puts the entity in a declared pose, fading in over {@code fadeInTicks} (0: at once, at most 200), under the
+	 * rules above. On the client: true when it plays now (started, or kept because it was playing); false for a pose
+	 * not declared, one blocked by a higher priority, or when too many are playing (1024 entities, 16 poses on one).
+	 * On the server: sends it, and true when it was declared.
 	 */
 	public static boolean start(Entity entity, String modId, String name, int fadeInTicks)
 	{
-		if (!onClient(entity) || !isDeclared(modId, name))
-		{
-			return false;
-		}
-		return CLIENT.start(entity.getEntityId(), PoseNames.key(modId, name), fadeInTicks);
+		return start(entity, modId, name, fadeInTicks, true);
 	}
 
-	/** Takes the entity out of the pose, fading out over {@code fadeOutTicks} (0: at once, at most 200). */
+	/** Takes the entity out of the pose, fading out over {@code fadeOutTicks} (0: at once, at most 200). Either side. */
 	public static void stop(Entity entity, String modId, String name, int fadeOutTicks)
 	{
-		if (onClient(entity))
-		{
-			CLIENT.stop(entity.getEntityId(), PoseNames.key(modId, name), fadeOutTicks);
-		}
+		stop(entity, modId, name, fadeOutTicks, true);
+	}
+
+	/** On the server: as {@link #start}, but not sent to the entity itself (a player whose own client posed it). */
+	public static boolean startForOthers(Entity entity, String modId, String name, int fadeInTicks)
+	{
+		return start(entity, modId, name, fadeInTicks, false);
+	}
+
+	/** On the server: as {@link #stop}, but not sent to the entity itself. */
+	public static void stopForOthers(Entity entity, String modId, String name, int fadeOutTicks)
+	{
+		stop(entity, modId, name, fadeOutTicks, false);
 	}
 
 	/** True while the entity is in the pose (fading in or held; not while it fades out). Client only. */
@@ -129,17 +177,80 @@ public final class Poses
 
 	/**
 	 * How far the entity is in the pose, 0-1, at {@code partialTicks} between ticks: what Mo' Bends reads. For a mod's
-	 * own drawing where Mo' Bends doesn't draw (first person, a model of its own). Client only; 0 elsewhere.
+	 * own drawing where Mo' Bends doesn't draw (first person, a model of its own). Client only; 0 elsewhere, and 0
+	 * when the player has turned poses off.
 	 */
 	public static float weight(Entity entity, String modId, String name, float partialTicks)
 	{
-		return onClient(entity) ? CLIENT.weight(entity.getEntityId(), PoseNames.key(modId, name), partialTicks) : 0.0F;
+		return onClient(entity) && immersivelibrary.LibraryConfig.POSES.enabled ? CLIENT.weight(entity.getEntityId(), PoseNames.key(modId, name), partialTicks) : 0.0F;
 	}
 
 	/** The library's own store. Not for other mods: use the methods above. */
 	public static PoseStore clientStore()
 	{
 		return CLIENT;
+	}
+
+	/** The declared pose under a key, or null. Not for other mods. */
+	public static synchronized PoseDef definition(String key)
+	{
+		return DECLARED.get(key);
+	}
+
+	/**
+	 * A pose from the server, on the client's main thread: started part way through ({@code playedTicks}) or stopped.
+	 * A pose this client never declared (a mod only the server has) is left alone. Not for other mods.
+	 */
+	public static void fromServer(int entityId, String modId, String name, boolean start, int fadeTicks, int playedTicks)
+	{
+		String key = PoseNames.key(modId, name);
+		PoseDef def = definition(key);
+		if (def == null)
+		{
+			return;
+		}
+		if (start)
+		{
+			CLIENT.start(entityId, key, def.parts, def.priority, fadeTicks, def.maxTicks, playedTicks);
+		}
+		else
+		{
+			CLIENT.stop(entityId, key, fadeTicks);
+		}
+	}
+
+	private static boolean start(Entity entity, String modId, String name, int fadeInTicks, boolean toSelf)
+	{
+		if (entity == null || entity.world == null)
+		{
+			return false;
+		}
+		String key = PoseNames.key(modId, name);
+		PoseDef def = definition(key);
+		if (def == null)
+		{
+			return false;
+		}
+		if (!entity.world.isRemote)
+		{
+			immersivelibrary.net.PoseSync.start(entity, modId, name, fadeInTicks, def.maxTicks, toSelf);
+			return true;
+		}
+		return CLIENT.start(entity.getEntityId(), key, def.parts, def.priority, fadeInTicks, def.maxTicks, 0).playing();
+	}
+
+	private static void stop(Entity entity, String modId, String name, int fadeOutTicks, boolean toSelf)
+	{
+		if (entity == null || entity.world == null || !isDeclared(modId, name))
+		{
+			return;
+		}
+		if (!entity.world.isRemote)
+		{
+			immersivelibrary.net.PoseSync.stop(entity, modId, name, fadeOutTicks, toSelf);
+			return;
+		}
+		CLIENT.stop(entity.getEntityId(), PoseNames.key(modId, name), fadeOutTicks);
 	}
 
 	private static boolean onClient(Entity entity)

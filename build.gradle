@@ -51,9 +51,11 @@ dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2860'
     // Optional: JEI 4.16.1.302, the last for 1.12.2. Compiled against only, so its item list keeps clear of the tabs where it is installed (compat.JeiTabs).
     compileOnly fg.deobf('curse.maven:jei-238222:3043174')
-    // Required: Mo' Bends 2.0.0-alpha.3 for 1.12.2 (MIT), the version TQR and Immersive Combat build against. Poses (api.Poses)
-    // reach it through its addon API only (goblinbob.mobends.core.addon).
-    implementation fg.deobf('curse.maven:mo-bends-231347:9564840')
+    // Optional: Mo' Bends 2.0.0-alpha.3 for 1.12.2 (MIT), the version TQR and Immersive Combat build against. Compiled against
+    // only, so the jar works without it; only client.mobends.MoBendsPoses names it (its addon API), and only once Loader says
+    // Mo' Bends is there. runtimeOnly puts it in development runs; leave that line out to try the library without it.
+    compileOnly fg.deobf('curse.maven:mo-bends-231347:9564840')
+    runtimeOnly fg.deobf('curse.maven:mo-bends-231347:9564840')
     testImplementation 'junit:junit:4.12'
 }
 

@@ -39,10 +39,14 @@ public class LibraryConfig
 		@Config.Name("Show Fog From Mods")
 		@Config.Comment("Client side. Off: the fog looks as it would without this library.")
 		public boolean enabled = true;
+
+		@Config.Name("Show Fog Faces")
+		@Config.Comment("Client side. Off: no faces come out of the fog, whichever mod asks (ToroQuest's haunting, and later others).")
+		public boolean faces = true;
 	}
 
 	@Config.Name("Poses")
-	@Config.Comment("Poses that mods put players and mobs in, drawn by Mo' Bends (Immersive Combat's moves, and later others).")
+	@Config.Comment("Poses that mods put players and mobs in (Immersive Combat's moves, and later others), drawn by Mo' Bends where it is installed.")
 	public static final PoseSettings POSES = new PoseSettings();
 
 	public static class PoseSettings

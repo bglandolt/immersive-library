@@ -1,6 +1,6 @@
 package immersivelibrary.client.mobends;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.Map;
 import java.util.Set;
@@ -16,90 +16,89 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.entity.EntityLivingBase;
 
 /**
- * Hands each mod's declared poses (api.Poses) to Mo' Bends, as one Mo' Bends addon per mod, registered under that mod's
- * own id, so its animators read "modid:name" and "modid:name_ticks". Client only.
+ * Hands each mod's declared poses (api.Poses) to Mo' Bends, so its animators read "modid:name" and "modid:name_ticks".
+ * Client only, and only ever loaded when Mo' Bends is installed (api.Poses asks Loader first): this is the one class of
+ * the library that names a Mo' Bends class.
  *
- * <p>Mo' Bends 2.0.0-alpha.3's addon API, the part of it this uses: {@code AddonHelper.registerAddon(modId, addon)};
- * the addon's {@code registerContent(registry)} is called once Mo' Bends' client core exists (at once, if it already
- * does: Mo' Bends creates it in its own pre-init, before the mods that require it). On that registry,
- * {@code registerEntityFloatReader(key, class, reader)} names a number animators read from the entity as "modid:key".
- * Mo' Bends takes new names until its animators start loading, then throws; a pose declared that late is refused.</p>
+ * <p>The library registers one Mo' Bends addon, under its own id. When Mo' Bends hands it a registry
+ * ({@code registerContent}: once Mo' Bends' client core exists, at once if it already does), it makes one registry per
+ * mod that declared poses, {@code new AddonAnimationRegistry(modId)}, so each reader is named under that mod's own id.
+ * One addon, not one per mod: Mo' Bends after 2.0.0-alpha.3 keeps only one addon of each class. The constructor is
+ * public in 2.0.0-alpha.3 and in Mo' Bends' current source. Mo' Bends takes new names until its animators start
+ * loading, then throws; a pose declared that late is refused.</p>
  *
  * <p>The readers run as Mo' Bends draws an entity: two map lookups each, and nothing for an entity in no pose.</p>
  */
 public final class MoBendsPoses implements IAddon
 {
-	private static final Map<String, MoBendsPoses> BY_MOD = new HashMap<>();
+	private static final MoBendsPoses INSTANCE = new MoBendsPoses();
+	/** Names declared before Mo' Bends handed over its registry, by mod id. */
+	private static final Map<String, Set<String>> WAITING = new LinkedHashMap<>();
+	private static boolean registered;
+	private static boolean ready;
+	/** Keys Mo' Bends refused. */
+	private static final Set<String> REFUSED = new LinkedHashSet<>();
 
-	private final String modId;
-	/** Names declared before Mo' Bends handed over its registry. */
-	private final Set<String> waiting = new LinkedHashSet<>();
-	/** Names Mo' Bends refused. */
-	private final Set<String> refused = new LinkedHashSet<>();
-	/** Mo' Bends' registry for this mod, once it has called registerContent. */
-	private AddonAnimationRegistry registry;
-
-	private MoBendsPoses(String modId)
+	private MoBendsPoses()
 	{
-		this.modId = modId;
 	}
 
 	/**
-	 * Called by api.Poses for each new pose: hands it to Mo' Bends now, or as soon as Mo' Bends asks for this mod's
+	 * Called by api.Poses for each new pose: hands it to Mo' Bends now, or as soon as Mo' Bends asks for the library's
 	 * content. False when Mo' Bends refused it (too late: its animators have started loading).
 	 */
 	public static synchronized boolean declare(String modId, String name)
 	{
-		MoBendsPoses addon = BY_MOD.get(modId);
-		if (addon == null)
+		if (ready)
 		{
-			addon = new MoBendsPoses(modId);
-			BY_MOD.put(modId, addon);
-			addon.waiting.add(name);
+			return register(modId, name);
+		}
+		WAITING.computeIfAbsent(modId, k -> new LinkedHashSet<>()).add(name);
+		if (!registered)
+		{
+			registered = true;
 			// Mo' Bends may call registerContent right here, which takes the waiting name.
-			AddonHelper.registerAddon(modId, addon);
-			return !addon.refused.contains(name);
+			AddonHelper.registerAddon(ImmersiveLibrary.MODID, INSTANCE);
 		}
-		if (addon.registry == null)
-		{
-			addon.waiting.add(name);
-			return true;
-		}
-		return addon.register(name);
+		return !REFUSED.contains(PoseNames.key(modId, name));
 	}
 
 	@Override
-	public void registerContent(AddonAnimationRegistry registry)
+	public void registerContent(AddonAnimationRegistry libraryRegistry)
 	{
 		synchronized (MoBendsPoses.class)
 		{
-			this.registry = registry;
-			for (String name : this.waiting)
+			ready = true;
+			for (Map.Entry<String, Set<String>> mod : WAITING.entrySet())
 			{
-				register(name);
+				for (String name : mod.getValue())
+				{
+					register(mod.getKey(), name);
+				}
 			}
-			this.waiting.clear();
+			WAITING.clear();
 		}
 	}
 
 	@Override
 	public String getDisplayName()
 	{
-		return "Immersive Library poses (" + this.modId + ")";
+		return "Immersive Library poses";
 	}
 
-	private boolean register(String name)
+	private static boolean register(String modId, String name)
 	{
-		final String key = PoseNames.key(this.modId, name);
+		final String key = PoseNames.key(modId, name);
 		try
 		{
-			this.registry.registerEntityFloatReader(name, EntityLivingBase.class, (EntityLivingBase entity) -> weight(entity, key));
-			this.registry.registerEntityFloatReader(name + PoseNames.TICKS_SUFFIX, EntityLivingBase.class, (EntityLivingBase entity) -> ticks(entity, key));
+			AddonAnimationRegistry registry = new AddonAnimationRegistry(modId);
+			registry.registerEntityFloatReader(name, EntityLivingBase.class, (EntityLivingBase entity) -> weight(entity, key));
+			registry.registerEntityFloatReader(name + PoseNames.TICKS_SUFFIX, EntityLivingBase.class, (EntityLivingBase entity) -> ticks(entity, key));
 			return true;
 		}
 		catch (RuntimeException e)
 		{
-			this.refused.add(name);
+			REFUSED.add(key);
 			ImmersiveLibrary.LOG.error("Mo' Bends refused pose '{}': its animators can't read it.", key, e);
 			return false;
 		}

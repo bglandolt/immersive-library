@@ -24,6 +24,7 @@ public final class LibNetwork
 	public static void register()
 	{
 		CHANNEL.registerMessage(FogMessage.Handler.class, FogMessage.class, 0, Side.CLIENT);
+		CHANNEL.registerMessage(PoseMessage.Handler.class, PoseMessage.class, 1, Side.CLIENT);
 	}
 
 	/**
