@@ -11,11 +11,11 @@ buildscript {
 apply plugin: 'net.minecraftforge.gradle'
 apply plugin: 'eclipse'
 
-// One development version while the mods are built together: its jar in releases/ is replaced as work lands, and the
-// manifest's Git-Commit names the exact commit each jar was built from.
-version = '1.2.0-SNAPSHOT'
+// The owner's fixed development setup: one permanent development version until a public release. Git commits track
+// changes, and the jar's manifest names the commit it was built from (Git-Commit, below).
+version = '0.0.0-dev'
 group = 'bglandolt'
-// The release jar is immersivelibrary-1.12.2-<version>.jar: the name the other mods' builds fetch from this repository's GitHub releases.
+// The jar is build/libs/immersivelibrary-1.12.2-<version>.jar: the name the other mods' builds look for in this clone (README).
 archivesBaseName = 'immersivelibrary-1.12.2'
 
 sourceCompatibility = targetCompatibility = compileJava.sourceCompatibility = compileJava.targetCompatibility = '1.8'

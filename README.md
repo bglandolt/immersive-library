@@ -141,31 +141,44 @@ Only mouse buttons: a key bound to attack or use on the keyboard stays each mod'
 
 ## Using it in a build
 
-Each version's jar is kept in `releases/` (so a build can fetch it with no account or token):
+The owner's mods are developed together in one fixed setup, and each is built against one local jar of this library:
+the one built in a clone of this repository next to the mod's own.
+
+```
+immersive-library/               ./gradlew build  ->  build/libs/immersivelibrary-1.12.2-0.0.0-dev.jar
+immersivecombat-talent-update/   built against that jar
+tqr/                             built against that jar
+immersive-spawning/              built against that jar
+```
 
 ```groovy
 repositories {
+    // Immersive Library: the jar built in the clone next to this one, or in the folder given with -PimmersiveLibraryDir=...
     ivy {
-        url = 'https://raw.githubusercontent.com/bglandolt/immersive-library/main/releases/'
+        url = file(findProperty('immersiveLibraryDir') ?: '../immersive-library/build/libs').toURI()
         layout 'pattern', { artifact '[module]-1.12.2-[revision].[ext]' }
         metadataSources { artifact() }
     }
 }
 dependencies {
-    implementation fg.deobf('bglandolt:immersivelibrary:1.2.0-SNAPSHOT')
+    implementation fg.deobf('bglandolt:immersivelibrary:0.0.0-dev')
 }
 ```
 
-Building: Java 8, `./gradlew build` (also runs the fog, fog face and pose tests); the jar is `build/libs/immersivelibrary-1.12.2-<version>.jar`.
+The setup:
+- **One permanent version,** `0.0.0-dev`, for every one of the owner's mods until a public release. Git commits track
+  changes. The jar's manifest names the commit it was built from (`Git-Commit`, with `-dirty` when the tree had changes
+  not committed): `unzip -p <jar> META-INF/MANIFEST.MF`.
+- **No version ranges between the owner's mods:** a mod requires `required-after:immersivelibrary`, with no `@[...]`.
+  `0.0.0-dev` sorts below every release, so a range such as `@[1.1.0,)` would refuse it.
+- **When the library changes,** build it (`./gradlew build`), then rebuild every mod that uses it. A mod picks up the new
+  jar on its next build: Gradle doesn't cache a jar from a local folder, and ForgeGradle redoes its readable-names copy
+  when the jar changes.
+- **No releases and no version branches.** The 1.0.0 to 1.0.2 jars stay in `releases/` only for builds that still name
+  them; nothing new goes there.
+- **Fixed:** Forge 1.12.2-14.23.5.2860, ForgeGradle 3.0.197, Gradle 4.9 (the wrapper), mappings snapshot
+  20171003-1.12, Java 8, and every outside mod at an exact file.
 
-While Immersive Combat, ToroQuest Revamped and Immersive Spawning are developed together, the library has one development
-version, `1.2.0-SNAPSHOT`, and no separate releases. Its jar in `releases/` is replaced as work lands, and its manifest's
-`Git-Commit` names the commit it was built from (`unzip -p <jar> META-INF/MANIFEST.MF`). Two things follow:
-- Gradle keeps a jar it has fetched from `releases/` and doesn't look for a newer one under the same version, so a mod
-  picks up a replaced jar only when built with `--refresh-dependencies`.
-- A `-SNAPSHOT` sorts before its release, so a mod requires `immersivelibrary@[1.1.0,)` or `@[1.2.0-SNAPSHOT,)`, never
-  `@[1.2.0,)`, which would refuse this jar.
-
-The jars of the earlier versions (1.0.0 to 1.0.2) stay in `releases/`: builds pin a version.
+Building: Java 8, `./gradlew build` (also runs the fog, fog face and pose tests).
 
 The tab art is a placeholder.
