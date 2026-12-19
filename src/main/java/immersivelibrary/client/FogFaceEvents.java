@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 
+import immersivelibrary.LibraryConfig;
 import immersivelibrary.api.FogApi;
 import immersivelibrary.api.FogFace;
 import immersivelibrary.api.FogFaces;
@@ -40,7 +41,7 @@ public final class FogFaceEvents
 	private static final Map<String, TextureAtlasSprite> SPRITES = new HashMap<>();
 	private static final List<FogFaceParticle> OUT = new ArrayList<>();
 
-	/** The face's fog now, 0-1: its own, or the library's mixed fog. */
+	/** The face's fog now, 0-1: its own, or the library's mixed fog (none while the player has turned that fog off). */
 	static float thickness(FogFace face)
 	{
 		if (face.strength() != null)
@@ -48,7 +49,7 @@ public final class FogFaceEvents
 			return face.strength().now();
 		}
 		FogStack stack = FogApi.clientStack();
-		if (stack.isEmpty())
+		if (!LibraryConfig.FOG.enabled || stack.isEmpty())
 		{
 			return 0.0F;
 		}
@@ -110,11 +111,20 @@ public final class FogFaceEvents
 		}
 	}
 
+	/*
+	 * Forge fires this for every atlas, and some mods stitch atlases of their own. Faces are drawn on the block atlas
+	 * (FogFaceParticle's layer), so only that one counts: sprites from another would be drawn with the wrong part of the
+	 * block atlas.
+	 */
 	@SubscribeEvent
 	public void onTextureStitch(TextureStitchEvent.Pre event)
 	{
-		SPRITES.clear();
 		TextureMap map = event.getMap();
+		if (map != Minecraft.getMinecraft().getTextureMapBlocks())
+		{
+			return;
+		}
+		SPRITES.clear();
 		for (String name : FogFaces.declaredSprites())
 		{
 			SPRITES.put(name, map.registerSprite(new ResourceLocation(name)));

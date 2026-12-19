@@ -116,7 +116,8 @@ public final class PoseStore
 			poses = new LinkedHashMap<>();
 			this.entities.put(entityId, poses);
 		}
-		if (e == null)
+		boolean fresh = e == null;
+		if (fresh)
 		{
 			if (poses.size() >= MAX_POSES_PER_ENTITY)
 			{
@@ -138,6 +139,12 @@ public final class PoseStore
 		{
 			e.weight = 1.0F;
 			e.last = 1.0F;
+		}
+		else if (fresh && e.ticks > 0)
+		{
+			/* A late comer sees it part way through its fade in, where everyone else sees it. */
+			e.weight = e.ticks * e.inStep;
+			e.last = e.weight;
 		}
 		/* Ticks until this pose is full: every pose it interrupts is gone by then. */
 		float toFull = e.fadeIn == 0 ? 0.0F : (1.0F - e.weight) * e.fadeIn;

@@ -52,7 +52,8 @@ FogApi.release("mymod:storm", 40);
 
 The colour is the fog's colour in full daylight and dims with the daylight. Thickness 0.9 leaves about 25 blocks of
 sight at 12 chunks. `FogApi` is only ever added to, never changed. Players can turn it off in the config
-(Fog > Show Fog From Mods).
+(Fog > Show Fog From Mods). Leaving a world or changing dimension clears every fog: a mod that wants its fog in the new
+dimension asks again (on the server, from `PlayerChangedDimensionEvent`).
 
 ## Poses
 
@@ -79,12 +80,12 @@ Poses.startForOthers(player, "mymod", "lunge", 3);
 - An interrupted pose fades out over the ticks the new one takes to fade in, so on every part the weights add up to at
   most 1: a cross-fade, never two poses pulling one bone at full strength.
 - A pose with a longest hold stops by itself, so a lost stop can't leave an entity stuck. Poses go when their entity
-  is gone or dead, and all of them on leaving a world.
+  is gone or dead, when a player respawns or changes dimension, and all of them on leaving a world.
 - Only a pose's own key stops it: no mod can stop another's, except by interrupting it under these rules.
 
 **Between players**: a pose started on the server goes to every player tracking the entity whose client has the
 library (a few bytes each start and stop). A player who comes near later is sent the poses still playing, part way
-through. Nothing is sent from clients.
+through: the ones every other client shows, by the rules above (not one that was interrupted or blocked). Nothing is sent from clients.
 
 **Drawing**: with Mo' Bends, animators read `{"mymod:lunge": []}` (how far in, 0-1) and `{"mymod:lunge_ticks": []}`
 (ticks since it started), on any living entity, players included. To pose the player, put an extension in the mod's

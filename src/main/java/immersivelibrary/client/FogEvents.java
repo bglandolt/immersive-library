@@ -14,6 +14,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.init.MobEffects;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
+import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
@@ -74,6 +75,21 @@ public final class FogEvents
 	{
 		// Network thread: the clear runs on the main thread.
 		Minecraft.getMinecraft().addScheduledTask(() -> FogApi.clientStack().clear());
+	}
+
+	/*
+	 * Changing dimension swaps the client's world without ever leaving it empty, so the tick above never clears. A fog
+	 * belongs to the world it was asked for in (a horde, a haunting): it goes with that world, as the library's faces and
+	 * poses do. A mod that wants its fog in the new dimension asks again (on the server, from PlayerChangedDimensionEvent:
+	 * that message comes after the dimension change).
+	 */
+	@SubscribeEvent
+	public void onWorldUnload(WorldEvent.Unload event)
+	{
+		if (event.getWorld().isRemote)
+		{
+			FogApi.clientStack().clear();
+		}
 	}
 
 	@SubscribeEvent(priority = EventPriority.LOWEST)

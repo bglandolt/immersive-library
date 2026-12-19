@@ -23,13 +23,17 @@ public final class PoseLedger
 	public static final class Held
 	{
 		public final String key;
+		public final int parts;
+		public final int priority;
 		public final int fadeIn;
 		public final int maxTicks;
 		public final long startedAt;
 
-		Held(String key, int fadeIn, int maxTicks, long startedAt)
+		Held(String key, int parts, int priority, int fadeIn, int maxTicks, long startedAt)
 		{
 			this.key = key;
+			this.parts = parts;
+			this.priority = priority;
 			this.fadeIn = fadeIn;
 			this.maxTicks = maxTicks;
 			this.startedAt = startedAt;
@@ -49,23 +53,48 @@ public final class PoseLedger
 
 	private final Map<Integer, Map<String, Held>> entities = new HashMap<>();
 
-	/** Notes a pose sent out at {@code now} (the world's clock). A pose noted again starts over. */
-	public void start(int entityId, String key, int fadeIn, int maxTicks, long now)
+	/**
+	 * Notes a pose sent out at {@code now} (the world's clock), under the same rules every client applies to it
+	 * (PoseStore), so a late comer is sent what the others see: a pose blocked by a higher priority on a part it moves
+	 * is not noted; one that starts takes out every pose of the same or lower priority on a part it moves (they were
+	 * interrupted); one still playing is kept as it is, its clock running. Returns whether the pose is noted as
+	 * playing.
+	 */
+	public boolean start(int entityId, String key, int parts, int priority, int fadeIn, int maxTicks, long now)
 	{
 		Map<String, Held> poses = this.entities.get(entityId);
+		Held was = poses == null ? null : poses.get(key);
+		if (was != null && !was.over(now))
+		{
+			return true;
+		}
+		if (poses != null)
+		{
+			for (Held other : poses.values())
+			{
+				if (other != was && !other.over(now) && other.priority > priority && PoseParts.overlap(other.parts, parts))
+				{
+					return false;
+				}
+			}
+		}
 		if (poses == null)
 		{
 			if (this.entities.size() >= MAX_ENTITIES)
 			{
-				return;
+				return false;
 			}
 			poses = new LinkedHashMap<>();
 			this.entities.put(entityId, poses);
 		}
-		if (poses.containsKey(key) || poses.size() < PoseStore.MAX_POSES_PER_ENTITY)
+		/* Interrupted, or (this pose's own last run) over: either way gone on every client. */
+		poses.values().removeIf(other -> PoseParts.overlap(other.parts, parts));
+		if (poses.size() >= PoseStore.MAX_POSES_PER_ENTITY)
 		{
-			poses.put(key, new Held(key, fadeIn, maxTicks, now));
+			return false;
 		}
+		poses.put(key, new Held(key, parts, priority, fadeIn, maxTicks, now));
+		return true;
 	}
 
 	/** Forgets a pose that was stopped. */

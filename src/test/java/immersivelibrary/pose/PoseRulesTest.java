@@ -128,6 +128,29 @@ public class PoseRulesTest
 		assertEquals(7.0F, s.ticks(1, SWING, 0.0F), E);
 	}
 
+	/* Joining part way through the fade in, a client starts where the others are, not from nothing. */
+	@Test
+	public void aLateComerStartsPartWayThroughTheFadeIn()
+	{
+		PoseStore s = new PoseStore();
+		s.start(1, SWING, PoseParts.RIGHT_ARM, 200, 8, 0, 2);
+		assertEquals(0.25F, s.weight(1, SWING, 0.0F), E);
+		s.tick();
+		assertEquals(0.375F, s.weight(1, SWING, 1.0F), E);
+	}
+
+	/* A pose started again while fading out goes on from where it is, whatever ticks it is told it has played. */
+	@Test
+	public void aRestartKeepsItsWeight()
+	{
+		PoseStore s = new PoseStore();
+		s.start(1, SWING, PoseParts.RIGHT_ARM, 200, 0, 0, 0);
+		s.stop(1, SWING, 4);
+		s.tick();
+		s.start(1, SWING, PoseParts.RIGHT_ARM, 200, 8, 0, 2);
+		assertEquals(0.75F, s.weight(1, SWING, 1.0F), E);
+	}
+
 	@Test
 	public void badPartsAreRefused()
 	{
