@@ -23,6 +23,18 @@ Before the owner merges a step of a cross-repo change, each `main` is built as i
 | IL #3, TQR #268, then IC #172 | all three PRs (IC at b1584f4) | All build. IC draws no player look, so TQR draws each one once. | C, S | this session, 19 Dec |
 | (out of order) IC #172 before TQR #268 | IC #172, TQR `main` | Nothing declares the keystones' looks, so the keystones with a look turn off and nothing is drawn twice. | S | this session, 19 Dec |
 
+**Crowd control, and the centaur's rules moving to TQR** (19 Dec). The library is from branch
+`claude/funny-davinci-rp9smr-crowd-control` at ad19ac1 (jar sha256 starting `cea7a0ffbea3b2d1`; the branch's later commit
+changes only this file). TQR is from the same-named branch at 01766100 and IC at 9369c2e (2bedd4a since, docs only); TQR
+`main` is at 832029d1 and IC `main` at 65c88ac. Every build below used that one jar.
+
+| After merging | What each mod has | Result | Evidence | Checked |
+|---|---|---|---|---|
+| IL | TQR `main`, IC `main` | Both build. Nothing holds anyone, so nothing changes in game: the library's held-player rules and its click claim never apply. | C, S | this session, 19 Dec |
+| IL, then TQR | TQR branch, IC `main` | Both build. TQR's pin, Sandworm jaws and sheep hold the player through the library; IC `main` doesn't ask, so its ability keys, bat form and dodge still fire while held, as they do today. Both mods set the centaur's speed on the same modifier id: IC `main` by Sylvan rank when it recalculates (login, respawn, a change of build), TQR by the body every tick, so when they disagree (a Sylvan who is a werewolf at night) TQR's value is back the next tick. Both refuse a centaur's mounting, IC `main` by rank: a Sylvan werewolf can't mount either, as today. | C, S | this session, 19 Dec |
+| IL, TQR, then IC | all three branches | All build. IC's actives, bat form and Elenai dodge ask whether the player is held; the centaur's speed and mount refusal are TQR's alone, by the body. | C, S | this session, 19 Dec |
+| (out of order) IC before TQR | IC branch, TQR `main` | Both build. IC asks, but TQR `main` holds nobody through the library, so nothing changes there. Nothing gives the centaur its speed or refuses its mounting until TQR merges: a Sylvan runs at normal speed and can ride a horse. | C, S | this session, 19 Dec |
+
 **One library jar for every mod** (coordinator, 19 Dec). The library was built once at #3's head, fd0e278: the same code as
 a1254b3, with only docs changed since. Its jar's sha256 starts `66314317cff8cb60`. Each mod below was then built with
 `-PimmersiveLibraryDir` pointing at that one file. The jar's manifest stamps `Git-Commit`, so a rebuild at another commit
@@ -67,6 +79,16 @@ Results are recorded as "not run", or as the date and what was seen.
 | A centaur with a lance gets the riding bonus, scaled by its speed as a rider's is | not run |
 | The bonus goes when the centaur isn't the player's body (a sheep or werewolf over it) | not run |
 | A centaur never counts as riding anything else: abilities still work, and there are no mount or dismount effects | not run |
+
+**Crowd control** (TQR `docs/TESTING_COMMANDS.md` "Held"; IC `docs/PLAYTEST_HANDOFF.md` P10):
+
+| Check | Result |
+|---|---|
+| Pinned, swallowed or a sheep: no walking, clicks (struggle clicks still count), interactions, inventory, hotbar, swap or drop; looking, chat and the menu stay free | not run |
+| A hold started mid-action stops it: eating, drawing a bow, an open chest | not run |
+| Held, no TQR key (howl, change, bite, follower orders) and no IC ability, bat form or Elenai dodge fires; freed, all work at once | not run |
+| Never stuck: the holder removed without letting go, death, logging out | not run |
+| The centaur runs faster and refuses to mount only while its body is the centaur | not run |
 
 **Fog**, once TQR's fog moves:
 
