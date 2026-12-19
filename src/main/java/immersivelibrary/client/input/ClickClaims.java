@@ -37,6 +37,11 @@ public final class ClickClaims
 {
 	/** A player held fast (pinned, swallowed): their clicks are struggling before anything else. */
 	public static final int STRUGGLE = 300;
+	/**
+	 * A player held (api.CrowdControl): every click is taken, after a struggle's and before any other, so a held player
+	 * neither swings nor uses anything. The library's own claimant.
+	 */
+	public static final int HELD = 250;
 	/** A selector or menu open in the world (picking a follower's target): its clicks before an ability's. */
 	public static final int MENU = 200;
 	/** An ability fired by a click on something (a bite): before anything unclaimed, such as a combat mod's swing. */
@@ -89,7 +94,7 @@ public final class ClickClaims
 
 	/**
 	 * Offers every press of the attack or use button to {@code claimant} from now on, after every claimant of a higher
-	 * rank ({@link #STRUGGLE}, {@link #MENU}, {@link #ABILITY}, or a number between). On the client, during loading. A
+	 * rank ({@link #STRUGGLE}, {@link #HELD}, {@link #MENU}, {@link #ABILITY}, or a number between). On the client, during loading. A
 	 * second claimant with the same id is ignored.
 	 */
 	public static void register(String id, int rank, Claimant claimant)

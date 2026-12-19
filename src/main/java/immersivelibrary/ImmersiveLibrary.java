@@ -20,7 +20,9 @@ import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
  * <li>poses that mods put players and mobs in, with rules for poses that meet and sent to every player who can see them
  * (api.Poses); drawn by Mo' Bends where it is installed;</li>
  * <li>what body each player is drawn in (api.PlayerForms): mods give players forms with a priority, the server decides the one
- * body and every client draws that one, and a form's stand-in takes the player's pose (client.forms.StandIns).</li>
+ * body and every client draws that one, and a form's stand-in takes the player's pose (client.forms.StandIns);</li>
+ * <li>players held so they can take no action (api.CrowdControl): pinned, swallowed, turned into a sheep, frozen in ice. Mods
+ * hold a player on the server; the library stops their movement, clicks, item keys and interactions, on both sides.</li>
  * </ul>
  * Mo' Bends is optional: the library loads without it, and touches it only on a client that has it. Mods whose moves need it
  * (ToroQuest Revamped, Immersive Combat) require it themselves.
@@ -50,6 +52,7 @@ public class ImmersiveLibrary
 			net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new immersivelibrary.client.PoseEvents());
 			net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new immersivelibrary.client.FogFaceEvents());
 			net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new immersivelibrary.client.forms.FormEvents());
+			immersivelibrary.client.control.HeldInput.register();
 		}
 	}
 
@@ -68,11 +71,12 @@ public class ImmersiveLibrary
 		}
 	}
 
-	/** A server stopped (a singleplayer world closed): it forgets the poses it sent and the forms it gave. */
+	/** A server stopped (a singleplayer world closed): it forgets the poses it sent, the forms it gave and who it held. */
 	@Mod.EventHandler
 	public void serverStopped(FMLServerStoppedEvent event)
 	{
 		immersivelibrary.net.PoseSync.clear();
 		immersivelibrary.api.PlayerForms.clear(false);
+		immersivelibrary.api.CrowdControl.clear(false);
 	}
 }

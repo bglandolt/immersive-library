@@ -128,8 +128,8 @@ rank on the client during loading. Each press in game (no screen open) is offere
 The first one that claims it acts on it, the press is cancelled, and no other claimant is asked. A press nobody claims
 goes on to vanilla and every other mod as before. Releases are never claimed.
 
-Ranks: `STRUGGLE` (300, a player held fast), `MENU` (200, a selector open in the world), `ABILITY` (100, a click that
-fires an ability on what is aimed at). A mod that acts on every click, as a combat mod does, doesn't register: it leaves
+Ranks: `STRUGGLE` (300, a player held fast), `HELD` (250, the library's own: a player held by crowd control, below),
+`MENU` (200, a selector open in the world), `ABILITY` (100, a click that fires an ability on what is aimed at). A mod that acts on every click, as a combat mod does, doesn't register: it leaves
 a press alone when `ClickClaims.isClaimed(event)` says another mod took it. The log lists every claimant when the game
 starts.
 
@@ -189,6 +189,36 @@ when the player leaves the form or the world closes), copies the player's pose o
 the player's poses (`Poses.poseAs`), so Mo' Bends poses the stand-in as the player's own moves pose the player.
 `PlayerForms.ghost(player, ticks)` and `isGhost` (client) mark a player drawn pale and see-through, whatever their
 body: each form's drawing honours it.
+
+## Crowd control
+
+Players held so they can take no action, decided in one place (`api.CrowdControl`): pinned by a werewolf, swallowed by
+a Sandworm, turned into a sheep, frozen in ice. A mod holds a player on the server, from a source of its own and for a
+number of ticks, and lets go when the reason ends. Held again before the ticks run out, the hold goes on, so a mod
+holding while something lasts holds again each tick for a few ticks (`CrowdControl.RENEWED`), and a hold whose maker
+is gone without letting go lapses on its own instead of leaving the player stuck. Death and leaving the server end
+every hold.
+
+While any hold lasts, the library stops, for every mod at once: walking, strafing, jumping, sneaking, and steering or
+leaving a mount; the attack and use clicks (claimed at `ClickClaims.HELD`, after a struggle's claim, so a hold the
+player struggles out of still gets its clicks); attacking, using an item, and using or breaking a block or a creature
+(cancelled first, on the client and on the server); the inventory, hotbar, swap-hands, pick-block and drop keys, and
+the mouse wheel. As a hold starts, whatever the hands were doing stops (no bow left drawn, no food finished) and an
+open inventory or container closes. Looking around, chat and the pause menu stay free. A mod may still move a held
+body itself (a sheep that wanders): the library zeroes movement before other mods hear of it.
+
+Each mod asks `CrowdControl.isHeld(player)` before an action of its own (an ability key, a leap, a dodge): a held
+player takes none. On a client it is known only for that client's own player. Rooted but free to act (buried to the
+neck and digging out) is not a hold: that mod keeps the player's feet itself.
+
+```java
+// A mod, on the server
+CrowdControl.hold(player, "toroquest:pin", CrowdControl.RENEWED);   // each tick while pinned
+CrowdControl.hold(player, "mymod:ice", 60);                         // three seconds, once
+CrowdControl.release(player, "toroquest:pin");
+// Any mod, either side, before an action of its own
+if ( CrowdControl.isHeld(player) ) return;
+```
 
 ## Using it in a build
 
