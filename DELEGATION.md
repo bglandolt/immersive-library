@@ -20,10 +20,20 @@ it, and the order it merges in.
   - reports blockers and architectural questions to the owner.
   
   Coordinator: `session_018HAREgbnKinEg4Vc2e5HLg` (since 19 Dec). Development agents report to it with `send_message`.
-- **The ISP/Vehicles overseer** (`session_018HAREgkwynX3WcE2oSKMfB`) develops and reviews inside Immersive Spawning and
-  Immersive Vehicles. It reports its rows to the coordinator, and changes the library only through this board, like any
-  development agent (owner, 19 Dec).
+- **The ISP/Vehicles overseer** (`session_018HAREgkwynX3WcE2oSKMfB`) fixes only its own two branches (ISP and Vehicles
+  `claude/project-thread-q5u1du`), takes its direction from this board, and doesn't touch the library or other sessions
+  (owner, 19 Dec, replacing the split recorded earlier that day). Cross-mod coordination for ISP, IL and Vehicles is the
+  coordinator's.
 - **Development agents** report their progress to the coordinator, and keep their own rows below up to date.
+- **The boss look owner** (owner, 19 Dec) is the agent working on ToroQuest's Tormentor (`session_01HBJzEvzrhNfiBj4ne8bx6W`).
+  It owns all boss artwork and animation refinements in every mod: models, textures, feathers and detail, poses, and how
+  attacks look and read. It doesn't own boss combat mechanics (damage, targeting, attack choice, arenas, AI). One agent
+  keeps the bosses visually consistent, rather than several agents each with their own art approach. Other agents hand it
+  visual changes instead of building their own. The first hand-off is TQR draft
+  [#282](https://github.com/bglandolt/TQR/pull/282), the Obseraph's feathers (`.claude/handoff/boss-feathers/README.md`).
+  The rule and the visual-work guidelines are in TQR's `CLAUDE.md` ([#283](https://github.com/bglandolt/TQR/pull/283)).
+- **When `send_message` doesn't reach a session** (it can't between most of these sessions), GitHub is the hand-off: a
+  draft PR and a note in the repo's `.claude/handoff/` (TQR) or `docs/` (IC), named from this board.
 
 ## Rules for agents
 
@@ -83,9 +93,9 @@ Shorthand used in the Agent column:
 | 2 | Player forms | TQR | [#268](https://github.com/bglandolt/TQR/pull/268) `claude/wonderful-tesla-t1jl40` (9e6d01a) | dev session | draws every body (werewolf, sheep, centaur, wither skeleton, giant, shade, bat) and attachment (ears, wings, eyes) | IL #3 | IL #3 | fd0e278 (`66314317cff8cb60`) and a1254b3 (`bb85921fae442f6f`) | C; compile, integrity, server-side checks |
 | 3 | Player forms | IC | [#172](https://github.com/bglandolt/immersivecombat-talent-update/pull/172) `claude/wonderful-tesla-t1jl40` (8943e21) | dev session | keystones give their looks by name; IC draws no player look; keystones with a look are off without TQR | IL #3, TQR #268 | TQR #268 | 76b5905 on fd0e278 (`66314317cff8cb60`); 8943e21 (docs only since) on a1254b3 | C; release compile; talent text check |
 | 4 | Centaur as mounted | IC | [#174](https://github.com/bglandolt/immersivecombat-talent-update/pull/174) `claude/centaur-mounted` (74f19f2), based on #172's branch | dev session | the centaur body counts as mounted for a Spartan lance's riding bonus, scaled by its own speed; no real mount | IC #172 | IC #172; retarget to `main` after #172 merges | fd0e278 (`66314317cff8cb60`) and a1254b3 (`bb85921fae442f6f`) | C; release compile; talent text check (73 talents) |
-| 6 | Horde fog and spawning fixes | ISP | `claude/project-thread-q5u1du` (bfc1144), no PR; it is ISP [#1](https://github.com/bglandolt/immersive-spawning/pull/1) (e1f6c0b) plus ffcb52f, a merge and bfc1144 | ISP/Vehicles overseer (to confirm); ISP #1's agent unknown | everything on ISP #1, five spawning fixes, the cap on its own mobs, and fog through `FogApi` | IL `main` (`FogApi`) | owner's decision: one PR or two (see the decisions below) | fd0e278 (`66314317cff8cb60`) | C, H (221 tests, 0 failed) |
-| 7 | Toolchain and stages 1b–3 | Vehicles | `claude/project-thread-q5u1du` (58b0c46), no PR; it is Vehicles [#1](https://github.com/bglandolt/immersive-vehicles/pull/1) (88cf056) plus 97dada2 (toolchain) and a merge | ISP/Vehicles overseer (to confirm); Vehicles #1's agent unknown | ForgeGradle 3.0.197, `0.0.0-dev`; #1's rider sync, any block shape, `.rcst` loading | none (doesn't use IL) | owner's decision, as for ISP; `gradlew` is mode 100644 on every branch, `main` included; crash recovery can still copy or lose chest items (overseer's review of 80efeb4) | n/a | C, H (51 tests, 1 skipped; the dev session's scratch build of 58b0c46, not repeated here) |
-| 8 | Board pointers | ISP, Vehicles | none | ISP/Vehicles overseer, or the owner | one line in each repo's notes pointing here | the board (merged) | the overseer's reply; the coordinator doesn't write to those repos | n/a | none |
+| 6 | Spawning fixes and own-mob caps | ISP | [#2](https://github.com/bglandolt/immersive-spawning/pull/2) `claude/project-thread-q5u1du` (bfc1144), stacked on [#1](https://github.com/bglandolt/immersive-spawning/pull/1) `claude/animal-spawning` (e1f6c0b) | ISP/Vehicles overseer (fixes only); #1's agent unknown | #1: everything so far, horde fog through `FogApi`. #2: five spawning fixes (ffcb52f) and the cap on its own mobs (bfc1144) | IL `main` (`FogApi`); #2 on #1 | owner's review: #1, then #2 retargeted to `claude/stage-1-encounter-director` | fd0e278 (`66314317cff8cb60`) | C, H (221 tests, 0 failed) |
+| 7 | Toolchain on top of stages 1b–3 | Vehicles | [#2](https://github.com/bglandolt/immersive-vehicles/pull/2) `claude/project-thread-q5u1du` (58b0c46), stacked on [#1](https://github.com/bglandolt/immersive-vehicles/pull/1) `claude/project-thread-lv433y` (88cf056) | ISP/Vehicles overseer (fixes only); #1's agent unknown | #1: rider sync, any block shape, `.rcst` loading. #2: ForgeGradle 3.0.197, `0.0.0-dev` (97dada2) | none (doesn't use IL); #2 on #1 | owner's review: #1, then #2 retargeted to `main`. #2 merged #1 at 80efeb4, not 88cf056; merged together locally (not pushed), they build. Crash recovery can still copy or lose chest items (the overseer's review, open in #1) | n/a | C, H (#1 88cf056 merged with #2 58b0c46, by the coordinator: 66 tests, 0 failed, 1 skipped) |
+| 8 | Board pointers; `gradlew` executable | ISP, Vehicles | ISP [#3](https://github.com/bglandolt/immersive-spawning/pull/3), Vehicles [#3](https://github.com/bglandolt/immersive-vehicles/pull/3) (`claude/delegation-board` in each) | coordinator | a new `CLAUDE.md` with the pointer line; Vehicles' `gradlew` to mode 100755 | none | owner's review; independent of #1 and #2 | n/a | n/a |
 
 **Merge order.** 1 → 2 → 3 → 4 (each in-between state is built in `INTEGRATION_TESTS.md`). 6 and 7 are
 independent of 1–4: ISP compiles against IL `main`'s `FogApi`, which #3 doesn't change. Bring each branch up to date with its
@@ -96,10 +106,11 @@ should be clean (the pointer lines are identical).
 
 | Work | Repo | Branch (head) | What it is | Status | Needs |
 |---|---|---|---|---|---|
-| Swing poses for other players | IC (+ IL `Poses`) | `claude/library-poses` (d2e94d7, 18 Dec), no PR | IC swings, parry and shield bash shown to other players through IL's `Poses`, with a Mo' Bends extension; 8 Java files | owner unknown (no session trailer; the dev session says it isn't its). Built on IC's pre-`0.0.0-dev` main | owner: keep or drop. If kept, it is a Mo' Bends/poses change and comes through this board |
+| Swing poses for other players | IC (+ IL `Poses`) | `claude/library-poses` (d2e94d7, 18 Dec), no PR | IC swings, parry and shield bash shown to other players through IL's `Poses`, with a Mo' Bends extension; 8 Java files | kept, unmerged (owner, 19 Dec). Agent: dev session. Blocked by the player-forms set (IL #3, TQR #268, IC #172, #174) passing in game | then: merge it up to IC `main` and the `0.0.0-dev` jar, and open it as the next IC PR |
 | "Who draws the player" note | TQR | `claude/funny-davinci-rp9smr` (c4ee785, 19 Dec), after #266 merged | a `REMAINING.md` backlog note that reaches the same finding as player forms, and says it "waits on the owner" without naming IL #3, TQR #268 or IC #172 | `session_01PAuWKQd5AyVetEQWc5NBSC`, not reachable from the coordinator | owner: tell that session the fix exists, so nobody builds a second one (rule 4) |
 | TQR post-merge commits | TQR | `claude/funny-davinci-rp9smr` (6 more commits: the Lord's throne, the royal bed), `claude/loving-goodall-1w3ivu` (2: the Tormentor), `claude/project-thread-g6tbxr` (3: dialogue, no PR) | TQR-only gameplay work pushed after its PR merged | active TQR sessions, not reachable | nothing cross-mod; their own PRs |
 | Older IC ledger | IC | `docs/ECOSYSTEM_AUDIT.md` "Working ledger" | a second ledger from 18 Dec | now a pointer here, on IC `main` (#173) and on #172 | done |
+| Findings left for later in ISP #1 | ISP | `claude/animal-spawning` | from the overseer's 18 Dec audit: held-mob sight rays have no per-tick budget (`SightHandler.java:126`); `naturalOutOfView` may refuse world-gen animal spawns near or in view of players (size unknown); the static `raysWorld` keeps an unloaded World until the next check (minor) | not fixed, not assigned | owner: fix before or after #1 merges, and by whom |
 
 ### Delegated systems: where each stands
 
@@ -153,8 +164,9 @@ board's say.
 
 1. **Two coordinators: settled** (owner, 19 Dec). The coordinator keeps the board, the merge order and library API
    changes; the overseer develops and reviews inside ISP and Vehicles (see "Who does what").
-2. **ISP and Vehicles stacks.** Each `claude/project-thread-q5u1du` contains that repo's PR #1 plus more, with no PR of its
-   own. Open each as a PR stacked on PR #1, or fold it into PR #1?
-3. **`claude/library-poses`** (IC): keep it, or drop it?
+2. **ISP and Vehicles stacks: settled** (the owner handed it to the coordinator, 19 Dec). Each is its own PR, stacked on
+   that repo's PR #1 (ISP #2, Vehicles #2), so #1 stays untouched and each PR shows only its own commits.
+3. **`claude/library-poses`: settled** (owner, 19 Dec). Kept unmerged; the dev session opens it as the next IC PR once player
+   forms pass in game.
 4. **The stale branches:** about 70 in TQR and IC, kept for now. Delete them once you've looked?
 5. **The TQR session that wrote c4ee785** needs telling that player forms exists. The coordinator can't reach it.

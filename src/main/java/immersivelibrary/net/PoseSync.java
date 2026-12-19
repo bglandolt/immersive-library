@@ -106,6 +106,19 @@ public final class PoseSync
 		forget(event.player);
 	}
 
+	/*
+	 * The new body is cloned from the old before it is spawned, and spawning it starts its watchers tracking it before
+	 * PlayerRespawnEvent fires: forgotten here as well, so a watcher near a quick respawn isn't sent the dead body's poses.
+	 */
+	@SubscribeEvent
+	public static void onClone(PlayerEvent.Clone event)
+	{
+		if (event.isWasDeath())
+		{
+			forget(event.getOriginal());
+		}
+	}
+
 	@SubscribeEvent
 	public static void onChangedDimension(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent event)
 	{
