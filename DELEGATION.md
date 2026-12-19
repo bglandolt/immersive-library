@@ -25,6 +25,15 @@ it, and the order it merges in.
   (owner, 19 Dec, replacing the split recorded earlier that day). Cross-mod coordination for ISP, IL and Vehicles is the
   coordinator's.
 - **Development agents** report their progress to the coordinator, and keep their own rows below up to date.
+- **The boss look owner** (owner, 19 Dec) is the agent working on ToroQuest's Tormentor (`session_01HBJzEvzrhNfiBj4ne8bx6W`).
+  It owns all boss artwork and animation refinements in every mod: models, textures, feathers and detail, poses, and how
+  attacks look and read. It doesn't own boss combat mechanics (damage, targeting, attack choice, arenas, AI). One agent
+  keeps the bosses visually consistent, rather than several agents each with their own art approach. Other agents hand it
+  visual changes instead of building their own. The first hand-off is TQR draft
+  [#282](https://github.com/bglandolt/TQR/pull/282), the Obseraph's feathers (`.claude/handoff/boss-feathers/README.md`).
+  The rule and the visual-work guidelines are in TQR's `CLAUDE.md` ([#283](https://github.com/bglandolt/TQR/pull/283)).
+- **When `send_message` doesn't reach a session** (it can't between most of these sessions), GitHub is the hand-off: a
+  draft PR and a note in the repo's `.claude/handoff/` (TQR) or `docs/` (IC), named from this board.
 
 ## Rules for agents
 
