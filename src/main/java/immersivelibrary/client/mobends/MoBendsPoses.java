@@ -110,7 +110,7 @@ public final class MoBendsPoses implements IAddon
 		{
 			return 0.0D;
 		}
-		return Poses.clientStore().weight(entity.getEntityId(), key, Minecraft.getMinecraft().getRenderPartialTicks());
+		return Poses.clientStore().weight(Poses.posedId(entity), key, Minecraft.getMinecraft().getRenderPartialTicks());
 	}
 
 	private static double ticks(EntityLivingBase entity, String key)
@@ -119,6 +119,6 @@ public final class MoBendsPoses implements IAddon
 		{
 			return 0.0D;
 		}
-		return Poses.clientStore().ticks(entity.getEntityId(), key, Minecraft.getMinecraft().getRenderPartialTicks());
+		return Poses.clientStore().ticks(Poses.posedId(entity), key, Minecraft.getMinecraft().getRenderPartialTicks());
 	}
 }

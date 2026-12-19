@@ -58,8 +58,8 @@ import net.minecraftforge.fml.relauncher.Side;
  */
 public final class Poses
 {
-	/** Goes up by one when something is added here. */
-	public static final int VERSION = 1;
+	/** Goes up by one when something is added here. 2: {@link #poseAs}. */
+	public static final int VERSION = 2;
 
 	/** Idle and talk: anything else takes the part. */
 	public static final int AMBIENT = 100;
@@ -70,6 +70,25 @@ public final class Poses
 
 	/** Every pose on this client. Client main thread only. */
 	private static final PoseStore CLIENT = new PoseStore();
+	/*
+	 * Client: stand-ins drawn in an entity's place (PlayerForms), and the id of the entity whose poses each takes. An
+	 * entity counts as equal to any other with its id, and a stand-in made on a client can share its id with an entity
+	 * the server sent: each entry keeps its own stand-in, so only that one object takes the poses
+	 */
+	private static final java.util.Map<Entity, PosedAs> POSED_AS = new java.util.WeakHashMap<>();
+
+	private static final class PosedAs
+	{
+		private final java.lang.ref.WeakReference<Entity> standIn;
+		private final int entityId;
+
+		private PosedAs(Entity standIn, int entityId)
+		{
+			this.standIn = new java.lang.ref.WeakReference<>(standIn);
+			this.entityId = entityId;
+		}
+	}
+
 	/** Every pose declared, by key ("modid:name"). */
 	private static final Map<String, PoseDef> DECLARED = new LinkedHashMap<>();
 
@@ -172,7 +191,7 @@ public final class Poses
 	/** True while the entity is in the pose (fading in or held; not while it fades out). Client only. */
 	public static boolean isPlaying(Entity entity, String modId, String name)
 	{
-		return onClient(entity) && CLIENT.isPlaying(entity.getEntityId(), PoseNames.key(modId, name));
+		return onClient(entity) && CLIENT.isPlaying(posedId(entity), PoseNames.key(modId, name));
 	}
 
 	/**
@@ -182,7 +201,27 @@ public final class Poses
 	 */
 	public static float weight(Entity entity, String modId, String name, float partialTicks)
 	{
-		return onClient(entity) && immersivelibrary.LibraryConfig.POSES.enabled ? CLIENT.weight(entity.getEntityId(), PoseNames.key(modId, name), partialTicks) : 0.0F;
+		return onClient(entity) && immersivelibrary.LibraryConfig.POSES.enabled ? CLIENT.weight(posedId(entity), PoseNames.key(modId, name), partialTicks) : 0.0F;
+	}
+
+	/**
+	 * Client: {@code standIn}, an entity drawn in {@code entity}'s place and never added to the world (a player's
+	 * wither skeleton, werewolf or sheep), takes {@code entity}'s poses: Mo' Bends and {@link #weight} read them for it.
+	 * The library's stand-ins (PlayerForms) do this themselves.
+	 */
+	public static void poseAs(Entity standIn, Entity entity)
+	{
+		if (standIn.world != null && standIn.world.isRemote)
+		{
+			POSED_AS.put(standIn, new PosedAs(standIn, entity.getEntityId()));
+		}
+	}
+
+	/** Client: the id whose poses this entity takes: its own, or the entity it stands in for ({@link #poseAs}). */
+	public static int posedId(Entity entity)
+	{
+		PosedAs posed = POSED_AS.isEmpty() ? null : POSED_AS.get(entity);
+		return posed != null && posed.standIn.get() == entity ? posed.entityId : entity.getEntityId();
 	}
 
 	/** The library's own store. Not for other mods: use the methods above. */
