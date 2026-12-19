@@ -1,0 +1,160 @@
+# The Immersive mods: who is working on what
+
+This board covers work that crosses between the owner's five mods: who has claimed it, what it depends on, what blocks
+it, and the order it merges in.
+- `ARCHITECTURE.md` says which mod owns each system.
+- `INTEGRATION_TESTS.md` holds the shared checks and their results.
+- A mod's own work, such as a TQR quest or an IC swing, stays in that mod's own notes.
+
+**Every agent working on any of the five mods reads these three files first.**
+
+## Who does what
+
+- **The owner** makes every design and gameplay decision, and is the only one who merges.
+- **The coordinator** is a dedicated session. It manages the work and does none of the development itself. It:
+  - owns this board and `INTEGRATION_TESTS.md`, and proposes changes to `ARCHITECTURE.md`;
+  - assigns cross-mod work, and stops two agents from building the same thing;
+  - keeps the library's API contracts and the dependency rules between mods;
+  - tracks each PR's dependencies, the merge order and the integration builds;
+  - finds conflicting changes before they merge;
+  - reports blockers and architectural questions to the owner.
+  
+  Coordinator: `session_018HAREgbnKinEg4Vc2e5HLg` (since 19 Dec). Development agents report to it with `send_message`.
+- **The ISP/Vehicles overseer** (`session_018HAREgkwynX3WcE2oSKMfB`) develops and reviews inside Immersive Spawning and
+  Immersive Vehicles. It reports its rows to the coordinator, and changes the library only through this board, like any
+  development agent (owner, 19 Dec).
+- **Development agents** report their progress to the coordinator, and keep their own rows below up to date.
+
+## Rules for agents
+
+1. **Claim the work before editing.** Add a row to the ledger first, giving who, the scope, what it depends on and what
+   blocks it. Anything that moves between mods also needs the owner's yes.
+2. **Report overlapping scope at once.** Tell the coordinator, and wait for it to settle before going on.
+3. **No agent changes a shared API on its own.** Changes to library contracts go through the coordinator, and follow the
+   API rule in `ARCHITECTURE.md`.
+4. **No second implementation of a shared system** (fog, vignettes, Mo' Bends poses, player forms, clicks) without the
+   coordinator's approval.
+5. **Freeze only what is moving.** While a system is being moved, competing changes to it wait. Other gameplay work goes
+   on as usual.
+6. **One development setup.** Build against the one local library jar. Every build in the ledger records the library
+   commit and the first 16 characters of the jar's sha256.
+
+## How a change lands
+
+1. **Merge order across repos:** the library first, then the mod that provides the thing (declares it or draws it),
+   then the mod that uses it.
+2. **Every in-between state is built.** Each step must leave every `main` building and working. Before the owner merges
+   a step, each `main` is built as it would stand after that step. The results go in `INTEGRATION_TESTS.md`.
+3. **The owner merges.** Before asking:
+   - bring the branch up to date with its `main` (merge, never rebase or force-push);
+   - build it;
+   - read its diff against `main`.
+   
+   Each repo's own rules also apply in it: IC's and TQR's `CLAUDE.md`, and TQR's handoff files.
+4. **The game test is the owner's.** Agents build and check, and none claims a result in Minecraft. Every report says
+   which checks ran, and what was not run in game.
+   
+   Evidence codes used in the ledger:
+   - **S:** source read;
+   - **C:** real Forge compile;
+   - **H:** headless or unit tests;
+   - **G:** in game.
+5. **A move into the library is done when all four hold:**
+   - the owner has checked in game that it behaves as before;
+   - the old handlers are deleted from the mods;
+   - the obsolete assets are deleted;
+   - its rows in `INTEGRATION_TESTS.md` have passed.
+
+## Ledger
+
+Update your row in place when you start, push and finish. Only the newest state goes here; Git keeps the history.
+Development agents send their rows to the coordinator, who keeps this table.
+
+Shorthand used in the Agent column:
+- **dev session** is `session_018HAREixezdmTVrMCKpYUA9` (IC, TQR and library development);
+- **ISP/Vehicles overseer** is `session_018HAREgkwynX3WcE2oSKMfB`, "Oversee spawning, library and vehicles mods", started from
+  the owner's project chat.
+
+### Open cross-mod work, in merge order
+
+| # | Work | Repo | Branch / PR (head) | Agent | Scope | Depends on | Blocked by | Built against IL | Evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | Player forms | IL | [#3](https://github.com/bglandolt/immersive-library/pull/3) `claude/wonderful-tesla-t1jl40` (fd0e278) | dev session | bodies, attachments, values, cues; one body per player, decided on the server | none | owner's review and merge | itself | C, H (56 tests) |
+| 2 | Player forms | TQR | [#268](https://github.com/bglandolt/TQR/pull/268) `claude/wonderful-tesla-t1jl40` (9e6d01a) | dev session | draws every body (werewolf, sheep, centaur, wither skeleton, giant, shade, bat) and attachment (ears, wings, eyes) | IL #3 | IL #3 | fd0e278 (`66314317cff8cb60`) and a1254b3 (`bb85921fae442f6f`) | C; compile, integrity, server-side checks |
+| 3 | Player forms | IC | [#172](https://github.com/bglandolt/immersivecombat-talent-update/pull/172) `claude/wonderful-tesla-t1jl40` (8943e21) | dev session | keystones give their looks by name; IC draws no player look; keystones with a look are off without TQR | IL #3, TQR #268 | TQR #268 | 76b5905 on fd0e278 (`66314317cff8cb60`); 8943e21 (docs only since) on a1254b3 | C; release compile; talent text check |
+| 4 | Centaur as mounted | IC | [#174](https://github.com/bglandolt/immersivecombat-talent-update/pull/174) `claude/centaur-mounted` (74f19f2), based on #172's branch | dev session | the centaur body counts as mounted for a Spartan lance's riding bonus, scaled by its own speed; no real mount | IC #172 | IC #172; retarget to `main` after #172 merges | fd0e278 (`66314317cff8cb60`) and a1254b3 (`bb85921fae442f6f`) | C; release compile; talent text check (73 talents) |
+| 6 | Horde fog and spawning fixes | ISP | `claude/project-thread-q5u1du` (bfc1144), no PR; it is ISP [#1](https://github.com/bglandolt/immersive-spawning/pull/1) (e1f6c0b) plus ffcb52f, a merge and bfc1144 | ISP/Vehicles overseer (to confirm); ISP #1's agent unknown | everything on ISP #1, five spawning fixes, the cap on its own mobs, and fog through `FogApi` | IL `main` (`FogApi`) | owner's decision: one PR or two (see the decisions below) | fd0e278 (`66314317cff8cb60`) | C, H (221 tests, 0 failed) |
+| 7 | Toolchain and stages 1b–3 | Vehicles | `claude/project-thread-q5u1du` (58b0c46), no PR; it is Vehicles [#1](https://github.com/bglandolt/immersive-vehicles/pull/1) (88cf056) plus 97dada2 (toolchain) and a merge | ISP/Vehicles overseer (to confirm); Vehicles #1's agent unknown | ForgeGradle 3.0.197, `0.0.0-dev`; #1's rider sync, any block shape, `.rcst` loading | none (doesn't use IL) | owner's decision, as for ISP; `gradlew` is mode 100644 on every branch, `main` included; crash recovery can still copy or lose chest items (overseer's review of 80efeb4) | n/a | C, H (51 tests, 1 skipped; the dev session's scratch build of 58b0c46, not repeated here) |
+| 8 | Board pointers | ISP, Vehicles | none | ISP/Vehicles overseer, or the owner | one line in each repo's notes pointing here | the board (merged) | the overseer's reply; the coordinator doesn't write to those repos | n/a | none |
+
+**Merge order.** 1 → 2 → 3 → 4 (each in-between state is built in `INTEGRATION_TESTS.md`). 6 and 7 are
+independent of 1–4: ISP compiles against IL `main`'s `FogApi`, which #3 doesn't change. Bring each branch up to date with its
+`main` by merging just before it lands: #3, #268 and #172 are behind their mains since the board merged, and the merges
+should be clean (the pointer lines are identical).
+
+### Unowned or unclaimed work found by the audit
+
+| Work | Repo | Branch (head) | What it is | Status | Needs |
+|---|---|---|---|---|---|
+| Swing poses for other players | IC (+ IL `Poses`) | `claude/library-poses` (d2e94d7, 18 Dec), no PR | IC swings, parry and shield bash shown to other players through IL's `Poses`, with a Mo' Bends extension; 8 Java files | owner unknown (no session trailer; the dev session says it isn't its). Built on IC's pre-`0.0.0-dev` main | owner: keep or drop. If kept, it is a Mo' Bends/poses change and comes through this board |
+| "Who draws the player" note | TQR | `claude/funny-davinci-rp9smr` (c4ee785, 19 Dec), after #266 merged | a `REMAINING.md` backlog note that reaches the same finding as player forms, and says it "waits on the owner" without naming IL #3, TQR #268 or IC #172 | `session_01PAuWKQd5AyVetEQWc5NBSC`, not reachable from the coordinator | owner: tell that session the fix exists, so nobody builds a second one (rule 4) |
+| TQR post-merge commits | TQR | `claude/funny-davinci-rp9smr` (6 more commits: the Lord's throne, the royal bed), `claude/loving-goodall-1w3ivu` (2: the Tormentor), `claude/project-thread-g6tbxr` (3: dialogue, no PR) | TQR-only gameplay work pushed after its PR merged | active TQR sessions, not reachable | nothing cross-mod; their own PRs |
+| Older IC ledger | IC | `docs/ECOSYSTEM_AUDIT.md` "Working ledger" | a second ledger from 18 Dec | now a pointer here, on IC `main` (#173) and on #172 | done |
+
+### Delegated systems: where each stands
+
+| System | Library side | Still in the mods | Redundant now | Row |
+|---|---|---|---|---|
+| Fog | `FogApi`, `FogFaces` on IL `main` | TQR draws its own: `HauntingSkyRenderer`, `HauntingClient`, `StormSignClient`, `CorruptSkyClient`. ISP uses `FogApi` (on its branch) | yes: TQR's fog fights ISP's horde fog once both ship | "TQR fog onto IL", unassigned |
+| Screen vignettes | none | TQR: `DangerVignette`, `VampireOverlay`, `WerewolfStruggleClient`, `WerewolfPinClient`, `SandwormSwallowClient`, `BossStareClientHandler`; IC: `StatusVision` | stacking is not shared; nothing in the library yet | "Screen vignettes", unassigned |
+| Mo' Bends | `Poses`, `PoseEvents`, `client/mobends` on IL `main` | TQR's NPC animation data and `LayerGuardHeldItem`; IC's player-look renderers until #172 | the shared notes are still in IC's `docs/MO_BENDS.md`; `claude/library-poses` is unclaimed | "Mo' Bends notes", unassigned |
+| Player forms | IL #3 | IC: `DreadKnightLook`, `ShadowformLook`, `BatFormRender`, `CentaurLook`, `TitanRender`; TQR: `PolymorphClientHandler`, `WerewolfPlayerRenderHandler` | yes until rows 1–3 merge; then IC's renderers are deleted by #172 | rows 1–4 |
+| Input (clicks) | `ClickClaims` on IL `main` | IC's handler and TQR's struggle, selector and bite all claim through it | none found. Vehicles has no input code yet | merged; P7 not run in game |
+| Typed links | none | 35 lookups by name (IC → TQR 25, TQR → IC 8, ISP → TQR 2) | — | "Typed links", unassigned |
+
+### Waiting on the audit (unassigned)
+
+These stay unassigned until the owner says so. No new migration starts before the open work above is accounted for.
+
+| Work | Repo | Scope | Depends on |
+|---|---|---|---|
+| Screen vignettes | IL, IC, TQR | the library draws and stacks them; IC and TQR decide when each shows | player forms merged |
+| TQR fog onto IL | IL, TQR | the haunting sky, storm sign and corrupt sky drawn by IL's fog stack, so they stop fighting ISP's | player forms merged |
+| Typed links | IL, IC, TQR, ISP | one contract per group of links (NPC combat, curses, reputation, regions, effects) | player forms merged |
+| Mo' Bends notes | IL, IC | the shared part of IC's `docs/MO_BENDS.md` moves here; IC keeps the notes on its own swings | the owner's call on `claude/library-poses` |
+| Vehicles conflicts | Vehicles, IL | audit shared input, rendering, camera and movement against the other mods before anything moves | Vehicles #1 |
+
+### Merged since the board began
+
+| Work | PRs | Merge commits |
+|---|---|---|
+| The board | IL #4 | 4ae68e2 |
+| Board pointers | IC #173, TQR #271 | db3859f, c35b17e |
+| The coordinator's audit and ledger | IL #5 | a4c0457 |
+| Click claims | IL `main`, IC #170, TQR #263 | merged earlier; P7 not run in game |
+
+## Audit of all five repositories (coordinator, 19 Dec)
+
+Read from GitHub and source on 19 Dec. Every branch was compared with its default branch, and every branch that is ahead
+was checked against `main` by PR head and by commit subject. Nothing was deleted, merged or rebased.
+
+| Repo | Default | Branches | Open PRs | Nothing left unmerged | Unmerged and live (Dec 15–19) | Unmerged and stale (closed PR or no PR, before Dec 15) |
+|---|---|---|---|---|---|---|
+| IL | `main` | 5 | #3 | `claude/fog-1.1.0`, `claude/mobends` (both ancestors of `main`) | #3 | none |
+| IC | `main` | 138 | #172, #174 | 118 (45 merged; 72 squash-merged at their PR's head; 1 by commit subject) | `claude/library-poses` | 16: the Nov 9–26 authored-attack, slash-trail, tooltip and respec branches (closed unmerged; `revert/remove-generated-attack-animations` suggests they were turned down) |
+| TQR | `main` | 165 | #268, and #269, #270, #272 (TQR dialogue drafts) | 94 | the rows above, and docs-only handoff branches from the owner's project chat (`project-thread-gjwd25`, `-jcyshe`, `-an53ai`, `sweet-goldberg-phzrwn`, `structure-inventory`, `research/dependency-migration-map`, `qa-*`), `claude/ghost-village` (#249 closed; ghost villages since merged by #251), `claude/horror-all` and `claude/dialogue-authenticity-pass` (each says "not for merging"), `trusting-volta-sn9a4z` (werewolf model) | 31 Nov 10–29 perf, fix and docs branches whose PRs were closed unmerged, the Future MC fixes (#224, #225, 13 Dec), and older branches with no PR or with commits after their PR merged |
+| ISP | `claude/stage-1-encounter-director` | 11 | #1 | every feature branch is inside #1; `claude/combined`'s one extra commit is on #1 by patch | #1, `claude/project-thread-q5u1du` | none |
+| Vehicles | `main` | 3 | #1 | none | #1, `claude/project-thread-q5u1du` | none |
+
+The stale branches are kept. Only the owner can decide that a closed PR's work is dropped; no branch is deleted on this
+board's say.
+
+## Questions for the owner
+
+1. **Two coordinators: settled** (owner, 19 Dec). The coordinator keeps the board, the merge order and library API
+   changes; the overseer develops and reviews inside ISP and Vehicles (see "Who does what").
+2. **ISP and Vehicles stacks.** Each `claude/project-thread-q5u1du` contains that repo's PR #1 plus more, with no PR of its
+   own. Open each as a PR stacked on PR #1, or fold it into PR #1?
+3. **`claude/library-poses`** (IC): keep it, or drop it?
+4. **The stale branches:** about 70 in TQR and IC, kept for now. Delete them once you've looked?
+5. **The TQR session that wrote c4ee785** needs telling that player forms exists. The coordinator can't reach it.
