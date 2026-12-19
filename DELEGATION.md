@@ -97,7 +97,7 @@ should be clean (the pointer lines are identical).
 
 | Work | Repo | Branch (head) | What it is | Status | Needs |
 |---|---|---|---|---|---|
-| Swing poses for other players | IC (+ IL `Poses`) | `claude/library-poses` (d2e94d7, 18 Dec), no PR | IC swings, parry and shield bash shown to other players through IL's `Poses`, with a Mo' Bends extension; 8 Java files | owner unknown (no session trailer; the dev session says it isn't its). Built on IC's pre-`0.0.0-dev` main | owner: keep or drop. If kept, it is a Mo' Bends/poses change and comes through this board |
+| Swing poses for other players | IC (+ IL `Poses`) | `claude/library-poses` (d2e94d7, 18 Dec), no PR | IC swings, parry and shield bash shown to other players through IL's `Poses`, with a Mo' Bends extension; 8 Java files | kept, unmerged (owner, 19 Dec). Agent: dev session. Blocked by the player-forms set (IL #3, TQR #268, IC #172, #174) passing in game | then: merge it up to IC `main` and the `0.0.0-dev` jar, and open it as the next IC PR |
 | "Who draws the player" note | TQR | `claude/funny-davinci-rp9smr` (c4ee785, 19 Dec), after #266 merged | a `REMAINING.md` backlog note that reaches the same finding as player forms, and says it "waits on the owner" without naming IL #3, TQR #268 or IC #172 | `session_01PAuWKQd5AyVetEQWc5NBSC`, not reachable from the coordinator | owner: tell that session the fix exists, so nobody builds a second one (rule 4) |
 | TQR post-merge commits | TQR | `claude/funny-davinci-rp9smr` (6 more commits: the Lord's throne, the royal bed), `claude/loving-goodall-1w3ivu` (2: the Tormentor), `claude/project-thread-g6tbxr` (3: dialogue, no PR) | TQR-only gameplay work pushed after its PR merged | active TQR sessions, not reachable | nothing cross-mod; their own PRs |
 | Older IC ledger | IC | `docs/ECOSYSTEM_AUDIT.md` "Working ledger" | a second ledger from 18 Dec | now a pointer here, on IC `main` (#173) and on #172 | done |
@@ -157,6 +157,7 @@ board's say.
    changes; the overseer develops and reviews inside ISP and Vehicles (see "Who does what").
 2. **ISP and Vehicles stacks: settled** (the owner handed it to the coordinator, 19 Dec). Each is its own PR, stacked on
    that repo's PR #1 (ISP #2, Vehicles #2), so #1 stays untouched and each PR shows only its own commits.
-3. **`claude/library-poses`** (IC): keep it, or drop it?
+3. **`claude/library-poses`: settled** (owner, 19 Dec). Kept unmerged; the dev session opens it as the next IC PR once player
+   forms pass in game.
 4. **The stale branches:** about 70 in TQR and IC, kept for now. Delete them once you've looked?
 5. **The TQR session that wrote c4ee785** needs telling that player forms exists. The coordinator can't reach it.
