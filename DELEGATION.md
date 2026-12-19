@@ -65,9 +65,9 @@ Update your row in place when you start, push and finish. Newest state only; his
 
 | Workstream | Repo | Branch / PR | State | Next | Evidence |
 |---|---|---|---|---|---|
-| Player forms | IL | `claude/wonderful-tesla-t1jl40` | bodies, attachments, values, cues; one body per player decided on the server | owner's review; merges first | C, H (56 tests) |
-| Player forms | TQR | `claude/wonderful-tesla-t1jl40` | draws every body (werewolf, sheep, centaur, wither skeleton, giant, shade, bat) and attachment (ears, wings, eyes); up to date with `main` | merges after IL | C; compile, integrity, server-side checks |
-| Player forms | IC | `claude/wonderful-tesla-t1jl40` | keystones give their looks by name; IC draws no player look; keystones with a look off without TQR | merges after TQR | C; release compile; talent text check |
+| Player forms | IL | `claude/wonderful-tesla-t1jl40` ([#3](https://github.com/bglandolt/immersive-library/pull/3)) | bodies, attachments, values, cues; one body per player decided on the server | owner's review; merges first | C, H (56 tests) |
+| Player forms | TQR | `claude/wonderful-tesla-t1jl40` ([#268](https://github.com/bglandolt/TQR/pull/268)) | draws every body (werewolf, sheep, centaur, wither skeleton, giant, shade, bat) and attachment (ears, wings, eyes); up to date with `main` | merges after IL | C; compile, integrity, server-side checks |
+| Player forms | IC | `claude/wonderful-tesla-t1jl40` ([#172](https://github.com/bglandolt/immersivecombat-talent-update/pull/172)) | keystones give their looks by name; IC draws no player look; keystones with a look off without TQR | merges after TQR | C; release compile; talent text check |
 | Click claims | IL, IC, TQR | merged | struggle, then menu, then ability, then combat | P7 in game (owner) | C |
 | Horde fog | ISP | `claude/project-thread-q5u1du` bfc1144 | five spawning fixes and the own-mobs cap; fog through IL's `FogApi` | owner's review | C, H (221 tests), against IL 41ac833 |
 | Toolchain | Vehicles | `claude/project-thread-q5u1du` 58b0c46 (97dada2 the toolchain commit) | ForgeGradle 3.0.197, `0.0.0-dev`; `gradlew` committed without its executable bit | fix the bit; owner's review | C, H (51 tests, 1 skipped) |
