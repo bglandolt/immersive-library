@@ -2,6 +2,9 @@
 
 Shared pieces for the Immersive mods and ToroQuest Revamped (Minecraft 1.12.2, Forge 14.23.5).
 
+What the library owns, what is moving into it, who works on what across the mods, and the order changes merge in:
+`DELEGATION.md`.
+
 Mo' Bends is **optional** (`after:mobends`). Without it the library loads and every call works; with Mo' Bends
 2.0.0-alpha.3 or later (CurseForge project 231347, file 9564840) on a client, Mo' Bends also draws the poses below. The
 library touches Mo' Bends only on a client that has it, so a dedicated server never loads a Mo' Bends class. A mod whose
