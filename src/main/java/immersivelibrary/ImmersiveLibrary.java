@@ -4,6 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.common.event.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.common.event.FMLPostInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
@@ -18,7 +19,9 @@ import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
  * <li>which mod a click belongs to (client.input.ClickClaims), so a struggle, a selector or an ability takes a click before a
  * combat mod swings with it. Client only;</li>
  * <li>poses that mods put players and mobs in, with rules for poses that meet and sent to every player who can see them
- * (api.Poses); drawn by Mo' Bends where it is installed.</li>
+ * (api.Poses); drawn by Mo' Bends where it is installed;</li>
+ * <li>what a player is drawn as (client.forms.PlayerForms): one whole-body form at a time, by rank (a sheep over the beast
+ * over a bat over a skeleton), and moves such as being knocked flat applied around whichever is drawn. Client only.</li>
  * </ul>
  * Mo' Bends is optional: the library loads without it, and touches it only on a client that has it. Mods whose moves need it
  * (ToroQuest Revamped, Immersive Combat) require it themselves.
@@ -59,6 +62,13 @@ public class ImmersiveLibrary
 			immersivelibrary.client.tabs.InventoryTabs.logTabs();
 			immersivelibrary.client.input.ClickClaims.logClaimants();
 		}
+	}
+
+	/** Every player form, in the order asked, and every move: once every mod has registered its own, in whatever loading step. */
+	@Mod.EventHandler
+	public void loadComplete(FMLLoadCompleteEvent event)
+	{
+		if ( event.getSide().isClient() ) immersivelibrary.client.forms.PlayerForms.logForms();
 	}
 
 	/** A server stopped (a singleplayer world closed): it forgets the poses it sent. */

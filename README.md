@@ -139,6 +139,49 @@ ClickClaims.register("mymod:struggle", ClickClaims.STRUGGLE, (mc, button) -> {
 
 Only mouse buttons: a key bound to attack or use on the keyboard stays each mod's own.
 
+## Player forms
+
+What a player is drawn as, decided in one place (`client.forms.PlayerForms`, client only). A mod registers a form with a
+rank during loading. Each time a player is drawn, the forms are asked highest rank first, and the first one that is
+active draws the player in place of their own model. A player no form claims is drawn as themselves.
+
+Ranks: `IMPOSED` (400, put on the player against their will, a polymorph), `CURSE` (300, a werewolf's beast), `ABILITY`
+(200, a vampire's bat), `LOOK` (100, a keystone look worn all the time). The log lists every form once the game has
+loaded.
+
+```java
+PlayerForms.register("mymod:sheep", PlayerForms.IMPOSED, new PlayerForms.Form() {
+    public boolean isActive(EntityPlayer player) { return isSheep(player); }
+    public void render(RenderPlayerEvent.Pre event) {
+        EntitySheep sheep = standIn(event.getEntityPlayer().world);
+        PlayerForms.copyPose(event.getEntityPlayer(), sheep);   // place, angles, walk, hurt flash
+        renderManager.renderEntity(sheep, event.getX(), event.getY(), event.getZ(), sheep.rotationYaw, event.getPartialRenderTick(), false);
+    }
+});
+```
+
+The library has cancelled the player's own drawing before `render` is called. That also skips whatever other mods do to
+it later in `RenderPlayerEvent.Pre` (a size, a lift). `copyPose` copies what every stand-in needs. A form sets anything
+else itself after it: held items, swings, a death, a facing of its own.
+
+A **move** turns or moves the whole drawing about the feet, such as a player knocked flat on their back. The library
+pushes one matrix and applies every move around whichever form draws the player, or around the player's own model, then
+pops it. So a knocked-down skeleton lies down just as a knocked-down player does. `begin` returns whether the move applies
+to this drawing; `end` puts back the player's angles it set.
+
+```java
+PlayerForms.registerMove("mymod:knocked_down", new PlayerForms.Move() {
+    public boolean begin(EntityPlayer player, double x, double y, double z, float partialTicks) { ... }
+    public void end(EntityPlayer player) { ... }
+});
+```
+
+First-person hands follow the same choice: `PlayerForms.drawnAs(player)` names the form drawn, or null.
+
+Forms are drawn at `HIGH`, so a mod that draws a player at another time of the frame cancels the drawing at `HIGHEST`
+and draws it again later, and the form is drawn then (Immersive Combat's Shadowform, at the end of the world). Only the
+drawing is decided here: what a form does in play (its size, speed, what it may hold) stays each mod's own.
+
 ## Using it in a build
 
 The owner's mods are developed together in one fixed setup, and each is built against one local jar of this library:
@@ -179,6 +222,6 @@ The setup:
 - **Fixed:** Forge 1.12.2-14.23.5.2860, ForgeGradle 3.0.197, Gradle 4.9 (the wrapper), mappings snapshot
   20171003-1.12, Java 8, and every outside mod at an exact file.
 
-Building: Java 8, `./gradlew build` (also runs the fog, fog face and pose tests).
+Building: Java 8, `./gradlew build` (also runs the fog, fog face, pose and player form tests).
 
 The tab art is a placeholder.
