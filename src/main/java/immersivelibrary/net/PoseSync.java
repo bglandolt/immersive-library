@@ -3,6 +3,7 @@ package immersivelibrary.net;
 import java.util.Set;
 
 import immersivelibrary.ImmersiveLibrary;
+import immersivelibrary.pose.PoseDef;
 import immersivelibrary.pose.PoseLedger;
 import immersivelibrary.pose.PoseNames;
 import net.minecraft.entity.Entity;
@@ -35,9 +36,9 @@ public final class PoseSync
 	{
 	}
 
-	public static void start(Entity entity, String modId, String name, int fadeIn, int maxTicks, boolean toSelf)
+	public static void start(Entity entity, String modId, String name, PoseDef def, int fadeIn, boolean toSelf)
 	{
-		ledger(entity.world, true).start(entity.getEntityId(), PoseNames.key(modId, name), fadeIn, maxTicks, entity.world.getTotalWorldTime());
+		ledger(entity.world, true).start(entity.getEntityId(), PoseNames.key(modId, name), def.parts, def.priority, fadeIn, def.maxTicks, entity.world.getTotalWorldTime());
 		send(entity, new PoseMessage(entity.getEntityId(), modId, name, true, fadeIn, 0), toSelf);
 	}
 
@@ -91,6 +92,41 @@ public final class PoseSync
 		{
 			int colon = held.key.indexOf(':');
 			LibNetwork.CHANNEL.sendTo(new PoseMessage(target.getEntityId(), held.key.substring(0, colon), held.key.substring(colon + 1), true, held.fadeIn, held.playedAt(now)), player);
+		}
+	}
+
+	/*
+	 * A respawned player keeps their entity id in a new body, and a player in another dimension keeps it too; their own
+	 * client and everyone near drop the old body's poses (client.PoseEvents). Forgotten here too, so a late comer isn't
+	 * sent a pose the player's earlier body was in, nor one from the dimension they left if they come straight back.
+	 */
+	@SubscribeEvent
+	public static void onRespawn(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerRespawnEvent event)
+	{
+		forget(event.player);
+	}
+
+	@SubscribeEvent
+	public static void onChangedDimension(net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerChangedDimensionEvent event)
+	{
+		forget(event.player);
+	}
+
+	private static void forget(Entity entity)
+	{
+		if (entity == null)
+		{
+			return;
+		}
+		java.util.Iterator<PoseLedger> it = LEDGERS.values().iterator();
+		while (it.hasNext())
+		{
+			PoseLedger ledger = it.next();
+			ledger.forget(entity.getEntityId());
+			if (ledger.isEmpty())
+			{
+				it.remove();
+			}
 		}
 	}
 

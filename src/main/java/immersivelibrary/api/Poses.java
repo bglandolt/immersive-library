@@ -272,7 +272,7 @@ public final class Poses
 		}
 		if (!entity.world.isRemote)
 		{
-			immersivelibrary.net.PoseSync.start(entity, modId, name, fadeInTicks, def.maxTicks, toSelf);
+			immersivelibrary.net.PoseSync.start(entity, modId, name, def, fadeInTicks, toSelf);
 			return true;
 		}
 		return CLIENT.start(entity.getEntityId(), key, def.parts, def.priority, fadeInTicks, def.maxTicks, 0).playing();
