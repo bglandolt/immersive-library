@@ -82,7 +82,7 @@ Shorthand used in the Agent column:
 | 4 | Centaur as mounted | IC | [#174](https://github.com/bglandolt/immersivecombat-talent-update/pull/174) `claude/centaur-mounted` (74f19f2), based on #172's branch | dev session | the centaur body counts as mounted for a Spartan lance's riding bonus, scaled by its own speed; no real mount | IC #172 | IC #172; retarget to `main` after #172 merges | fd0e278 (`66314317cff8cb60`) and a1254b3 (`bb85921fae442f6f`) | C; release compile; talent text check (73 talents) |
 | 5 | Board pointers, the coordinator line, this audit | IL | `claude/delegation-board` (new PR) | coordinator | `DELEGATION.md`, `INTEGRATION_TESTS.md` | none | owner's review | n/a | n/a |
 | 6 | Horde fog and spawning fixes | ISP | `claude/project-thread-q5u1du` (bfc1144), no PR; it is ISP [#1](https://github.com/bglandolt/immersive-spawning/pull/1) (e1f6c0b) plus ffcb52f, a merge and bfc1144 | ISP/Vehicles overseer (to confirm); ISP #1's agent unknown | everything on ISP #1, five spawning fixes, the cap on its own mobs, and fog through `FogApi` | IL `main` (`FogApi`) | owner's decision: one PR or two (see the decisions below) | fd0e278 (`66314317cff8cb60`) | C, H (221 tests, 0 failed) |
-| 7 | Toolchain and stages 1b–3 | Vehicles | `claude/project-thread-q5u1du` (58b0c46), no PR; it is Vehicles [#1](https://github.com/bglandolt/immersive-vehicles/pull/1) (88cf056) plus 97dada2 (toolchain) and a merge | ISP/Vehicles overseer (to confirm); Vehicles #1's agent unknown | ForgeGradle 3.0.197, `0.0.0-dev`; #1's rider sync, any block shape, `.rcst` loading | none (doesn't use IL) | owner's decision, as for ISP; `gradlew` is mode 100644 on every branch, `main` included; crash recovery can still copy or lose chest items (overseer's review of 80efeb4) | n/a | C, H (51 tests, 1 skipped; the overseer's run) |
+| 7 | Toolchain and stages 1b–3 | Vehicles | `claude/project-thread-q5u1du` (58b0c46), no PR; it is Vehicles [#1](https://github.com/bglandolt/immersive-vehicles/pull/1) (88cf056) plus 97dada2 (toolchain) and a merge | ISP/Vehicles overseer (to confirm); Vehicles #1's agent unknown | ForgeGradle 3.0.197, `0.0.0-dev`; #1's rider sync, any block shape, `.rcst` loading | none (doesn't use IL) | owner's decision, as for ISP; `gradlew` is mode 100644 on every branch, `main` included; crash recovery can still copy or lose chest items (overseer's review of 80efeb4) | n/a | C, H (51 tests, 1 skipped; the dev session's scratch build of 58b0c46, not repeated here) |
 | 8 | Board pointers | ISP, Vehicles | none | ISP/Vehicles overseer, or the owner | one line in each repo's notes pointing here | the board (merged) | the overseer's reply; the coordinator doesn't write to those repos | n/a | none |
 
 **Merge order.** 1 → 2 → 3 → 4 (each in-between state is built in `INTEGRATION_TESTS.md`). 5 any time. 6 and 7 are
@@ -128,7 +128,7 @@ These stay unassigned until the owner says so. No new migration starts before th
 |---|---|---|
 | The board | IL #4 | 4ae68e2 |
 | Board pointers | IC #173, TQR #271 | db3859f, c35b17e |
-| Click claims | IL `main`, IC #170, TQR #263 | P7 not run in game |
+| Click claims | IL `main`, IC #170, TQR #263 | merged earlier; P7 not run in game |
 
 ## Audit of all five repositories (coordinator, 19 Dec)
 
