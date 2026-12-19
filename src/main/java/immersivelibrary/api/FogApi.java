@@ -22,7 +22,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
  *
  * <p>The fog is drawn with Forge's fog events only: thicker linear fog and a colour turned toward the one asked for,
  * in open air only (never under water, in lava or while blind). It never makes the fog thinner than it already is.
- * Players can turn it off on their client (config: Fog > Show Fog From Mods). Leaving a world clears it all.</p>
+ * Players can turn it off on their client (config: Fog > Show Fog From Mods). Leaving a world or changing dimension clears it all.</p>
  *
  * <p>This class is the library's promise to other mods: methods here are only ever added to, never changed.</p>
  */
