@@ -23,6 +23,20 @@ Before the owner merges a step of a cross-repo change, each `main` is built as i
 | IL #3, TQR #268, then IC #172 | all three PRs (IC at b1584f4) | All build. IC draws no player look, so TQR draws each one once. | C, S | this session, 19 Dec |
 | (out of order) IC #172 before TQR #268 | IC #172, TQR `main` | Nothing declares the keystones' looks, so the keystones with a look turn off and nothing is drawn twice. | S | this session, 19 Dec |
 
+**One library jar for every mod** (coordinator, 19 Dec). The library was built once at #3's head, fd0e278: the same code as
+a1254b3, with only docs changed since. Its jar's sha256 starts `66314317cff8cb60`. Each mod below was then built with
+`-PimmersiveLibraryDir` pointing at that one file. The jar's manifest stamps `Git-Commit`, so a rebuild at another commit
+gives another hash: record the commit and the hash of the jar actually used.
+
+| Mod | Branch (head) | Result | Evidence |
+|---|---|---|---|
+| IL | #3 (fd0e278) | built; `immersivelibrary-1.12.2-0.0.0-dev.jar`, `66314317cff8cb60` | C, H |
+| ISP | `claude/project-thread-q5u1du` (bfc1144) | built; 221 tests, 0 failed | C, H |
+| IC | #172 (76b5905; 8943e21 since, docs only) | built | C |
+| IC | #174 (74f19f2) | built | C |
+| TQR | #268 (9e6d01a) | built | C |
+| Vehicles | n/a | doesn't use the library | n/a |
+
 ## In game (the owner's)
 
 Results are recorded as "not run", or as the date and what was seen.
@@ -44,8 +58,9 @@ Results are recorded as "not run", or as the date and what was seen.
 | Death, respawn, reconnecting and changing dimension each keep the right body | not run |
 | A second player sees the same body and attachments | not run |
 | The Dread Knight's ghost, and the wing beat on an air jump | not run |
+| TQR's werewolf knockdown on a player whose body is the centaur or the titan: the pose is applied round the body, not instead of it | not run |
 
-**Centaur as mounted**, once built:
+**Centaur as mounted** (IC #174; IC `docs/PLAYTEST_HANDOFF.md` P9):
 
 | Check | Result |
 |---|---|
