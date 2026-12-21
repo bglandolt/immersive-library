@@ -37,7 +37,8 @@ entry gives its date.
 | Screen vignettes | Drawing, blending and priority of overlays from several sources | When an overlay shows and what it means: IC's status vision; TQR's danger, vampire, struggle and boss overlays |
 | Mo' Bends | The shared hooks: poses, and stand-ins that take their player's poses | Each animation: TQR's NPC animation data, IC's first-person swings |
 | Player forms | Which body each player has (one, decided on the server), syncing it, attachments, and a form's lifecycle | TQR declares and draws every body and attachment; IC's keystones and TQR's curses give them |
-| Clicks | Which action gets a mouse click: struggle, then menu, then ability, then combat | The actions themselves |
+| Clicks | Which action gets a mouse click: struggle, then held, then menu, then ability, then combat | The actions themselves |
+| Crowd control | Which players are held (`CrowdControl`, decided on the server), syncing it, and stopping a held player's movement, clicks, interactions and item keys for every mod | When a hold starts and ends (TQR's werewolf pin, Sandworm jaws, polymorph); each mod asks `isHeld` before an action of its own |
 | NPC combat | Typed contracts only, when built | IC's mechanics; TQR's tactics |
 | Spawning | Shared interfaces, only where needed | ISP's spawning director; TQR's encounters |
 | Vehicles | Shared integration, only where needed, after an audit | Vehicle physics and movement |
