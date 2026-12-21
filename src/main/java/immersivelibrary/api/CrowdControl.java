@@ -8,6 +8,8 @@ import immersivelibrary.ImmersiveLibrary;
 import immersivelibrary.control.Holds;
 import immersivelibrary.net.HoldSync;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraftforge.common.util.FakePlayer;
 
 /**
  * Players held so they can take no action: crowd control, decided in one place. Several mods hold a player: ToroQuest
@@ -70,6 +72,12 @@ public final class CrowdControl
 	 */
 	public static void hold(EntityPlayer player, String source, int ticks)
 	{
+		// A player who has left (a mod still holding a stale reference) or a mod's fake player never ticks, so its hold
+		// would never run out: the one who left would rejoin held without being told. Neither takes actions to stop.
+		if (player instanceof FakePlayer || (player instanceof EntityPlayerMP && ((EntityPlayerMP) player).hasDisconnected()))
+		{
+			return;
+		}
 		if (onServer(player))
 		{
 			Holds holds = SERVER.computeIfAbsent(player.getUniqueID(), id -> new Holds());
