@@ -143,6 +143,7 @@ These stay unassigned until the owner says so. No new migration starts before th
 | Board pointers | IC #173, TQR #271 | db3859f, c35b17e |
 | The coordinator's audit and ledger | IL #5 | a4c0457 |
 | Click claims | IL `main`, IC #170, TQR #263 | merged earlier; P7 not run in game |
+| Crowd control; the centaur's speed and mount refusal moved to TQR | IL #11, TQR #295, IC #178 | f6e9230, 107838e5, b008c8c3 (19 Dec); not run in game |
 
 ## Audit of all five repositories (coordinator, 19 Dec)
 
