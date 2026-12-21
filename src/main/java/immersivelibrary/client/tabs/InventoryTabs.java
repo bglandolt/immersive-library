@@ -29,10 +29,23 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 @Mod.EventBusSubscriber(modid = ImmersiveLibrary.MODID, value = Side.CLIENT)
 public final class InventoryTabs
 {
-	/** The tab: its plain look at the top of the sheet, lit on hover below it (TAB_WIDTH by TAB_HEIGHT each, on a 64 by 64 sheet). */
+	/**
+	 * The ribbon bookmarks (tools/inventory-tabs/ribbons.py draws them): one colour to a row, RIBBON_HEIGHT high, plain at u 0 and lit at
+	 * RIBBON_LIT_U, each RIBBON_LENGTH long with its swallowtail at the right, on a 128 by 256 sheet.
+	 */
+	private static final ResourceLocation RIBBONS = new ResourceLocation(ImmersiveLibrary.MODID, "textures/gui/inventory_ribbons.png");
+	/** A ribbon's length in the sheet and its height, where the lit ones start, and how many colours there are (taken top down, then again). */
+	private static final int RIBBON_LENGTH = 30, RIBBON_HEIGHT = 22, RIBBON_LIT_U = 64, RIBBON_COLOURS = 6;
+	/** How far a ribbon sticks out past the inventory's edge, and further when the mouse is over it or its screen is open (pixels). */
+	private static final int RIBBON_OUT = 27, RIBBON_OUT_LIT = RIBBON_LENGTH;
+	/** The space between ribbons. With RIBBON_HEIGHT, the same step down as the plain tabs, so the stack covers what it always did. */
+	private static final int RIBBON_GAP = 4;
+	/** The plain tabs, the look before the ribbons (Ribbon Look off): plain at the top of a 64 by 64 sheet, lit on hover below it. */
 	private static final ResourceLocation TEXTURE = new ResourceLocation(ImmersiveLibrary.MODID, "textures/gui/inventory_tab.png");
-	/** A tab's size, how far its open side tucks under the inventory's edge, the gap between tabs, and where the first sits below the inventory's top (pixels). */
-	private static final int TAB_WIDTH = 28, TAB_HEIGHT = 24, TAB_TUCK = 3, TAB_GAP = 2, FIRST_TOP = 8;
+	/** A plain tab's size, how far its open side tucks under the inventory's edge, and the gap between tabs (pixels). */
+	private static final int TAB_WIDTH = 28, TAB_HEIGHT = 24, TAB_TUCK = 3, TAB_GAP = 2;
+	/** Where the first tab sits below the inventory's top (pixels). */
+	private static final int FIRST_TOP = 8;
 	/** The survival inventory's width (GuiInventory's xSize). */
 	private static final int INVENTORY_WIDTH = 176;
 	/** Button ids well away from vanilla's (the recipe book's is 10) and from other mods' usual picks; one per tab from here. */
@@ -144,20 +157,30 @@ public final class InventoryTabs
 		return areas;
 	}
 
+	/** Stacks the tabs down the inventory's right edge, as ribbons or as the plain tabs (the config can change between frames). */
 	private static void layout(GuiInventory gui)
 	{
+		boolean ribbons = LibraryConfig.TABS.ribbons;
+		int edge = gui.getGuiLeft() + INVENTORY_WIDTH;
 		int y = gui.getGuiTop() + FIRST_TOP;
+		int index = 0;
 		for (TabButton button : BUTTONS)
 		{
-			button.x = gui.getGuiLeft() + INVENTORY_WIDTH - TAB_TUCK;
+			/* A ribbon starts right at the edge, so its cut end sits on the inventory's outline; the mouse counts over it as far out as it goes lit. */
+			button.x = ribbons ? edge : edge - TAB_TUCK;
 			button.y = y;
-			y += TAB_HEIGHT + TAB_GAP;
+			button.width = ribbons ? RIBBON_OUT_LIT : TAB_WIDTH;
+			button.height = ribbons ? RIBBON_HEIGHT : TAB_HEIGHT;
+			button.colour = index++ % RIBBON_COLOURS;
+			y += ribbons ? RIBBON_HEIGHT + RIBBON_GAP : TAB_HEIGHT + TAB_GAP;
 		}
 	}
 
 	private static final class TabButton extends GuiButton
 	{
 		final InventoryTab tab;
+		/** Its ribbon's colour, by its place in the stack (layout). */
+		int colour;
 
 		TabButton(int id, InventoryTab tab)
 		{
@@ -172,11 +195,25 @@ public final class InventoryTabs
 			this.hovered = mouseX >= this.x && mouseY >= this.y && mouseX < this.x + this.width && mouseY < this.y + this.height;
 			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 			GlStateManager.enableBlend();
-			mc.getTextureManager().bindTexture(TEXTURE);
-			drawModalRectWithCustomSizedTexture(this.x, this.y, 0, this.hovered ? TAB_HEIGHT : 0, TAB_WIDTH, TAB_HEIGHT, 64, 64);
-			/* The icon in the middle of the part that hangs off the edge. */
-			int iconX = this.x + TAB_TUCK + (TAB_WIDTH - TAB_TUCK - InventoryTab.ICON_WIDTH) / 2;
-			int iconY = this.y + (TAB_HEIGHT - InventoryTab.ICON_HEIGHT) / 2;
+			int iconX, iconY;
+			if ( LibraryConfig.TABS.ribbons )
+			{
+				/* Lit, it slides further out: the mouse is over it, or the screen it opens is open now. Only the part past the edge is drawn. */
+				boolean lit = this.hovered || VanillaTabs.isOpen(mc, this.tab);
+				int out = lit ? RIBBON_OUT_LIT : RIBBON_OUT;
+				mc.getTextureManager().bindTexture(RIBBONS);
+				drawModalRectWithCustomSizedTexture(this.x, this.y, (lit ? RIBBON_LIT_U : 0) + RIBBON_LENGTH - out, this.colour * RIBBON_HEIGHT, out, RIBBON_HEIGHT, 128, 256);
+				/* The icon rides on the ribbon, clear of its notch, between its shaded top and bottom rows. */
+				iconX = this.x + out - RIBBON_OUT;
+				iconY = this.y + (RIBBON_HEIGHT - InventoryTab.ICON_HEIGHT) / 2;
+			} else
+			{
+				mc.getTextureManager().bindTexture(TEXTURE);
+				drawModalRectWithCustomSizedTexture(this.x, this.y, 0, this.hovered ? TAB_HEIGHT : 0, TAB_WIDTH, TAB_HEIGHT, 64, 64);
+				/* The icon in the middle of the part that hangs off the edge. */
+				iconX = this.x + TAB_TUCK + (TAB_WIDTH - TAB_TUCK - InventoryTab.ICON_WIDTH) / 2;
+				iconY = this.y + (TAB_HEIGHT - InventoryTab.ICON_HEIGHT) / 2;
+			}
 			this.tab.drawIcon(mc, iconX, iconY, this.hovered);
 			GlStateManager.color(1.0F, 1.0F, 1.0F, 1.0F);
 			GlStateManager.disableBlend();

@@ -15,6 +15,12 @@ moves need Mo' Bends (ToroQuest Revamped, Immersive Combat) requires it itself; 
 Tabs down the right edge of the survival inventory, one per screen a mod opens from it. The library draws and stacks
 them, keeps them on the inventory as the recipe book moves it, and shows their tooltips.
 
+They look like ribbon bookmarks coming out from under the inventory, each with a swallowtail end: red, blue, green,
+purple, amber and teal down the stack, then the same colours again. The mouse over a ribbon slides it further out, and
+the recipe book's stays out while the book is open. **Ribbon Look** off in the config gives the plain tabs from before.
+`tools/inventory-tabs/ribbons.py` draws `textures/gui/inventory_ribbons.png`, byte for byte; change its numbers and run it
+to change the ribbons.
+
 Built in: the **recipe book** (vanilla's button beside the crafting grid is hidden while this tab shows) and the
 **advancements**. ToroQuest Revamped adds the quest log, Immersive Combat the talents.
 
@@ -262,4 +268,3 @@ The setup:
 
 Building: Java 8, `./gradlew build` (also runs the fog, fog face and pose tests).
 
-The tab art is a placeholder.

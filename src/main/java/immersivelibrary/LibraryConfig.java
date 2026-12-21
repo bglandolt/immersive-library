@@ -28,6 +28,10 @@ public class LibraryConfig
 		@Config.Name("Hide Vanilla Recipe Button")
 		@Config.Comment("While the recipe book tab shows, hide vanilla's recipe book button beside the crafting grid.")
 		public boolean hideRecipeButton = true;
+
+		@Config.Name("Ribbon Look")
+		@Config.Comment("Client side. Draw the tabs as ribbon bookmarks. Off: the plain tabs from before.")
+		public boolean ribbons = true;
 	}
 
 	@Config.Name("Fog")
