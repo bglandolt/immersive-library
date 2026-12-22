@@ -125,7 +125,7 @@ By default a face fades with the library's fog (`FogApi`); a mod with fog of its
 (`.strength(() -> myFog.thickness())`). At most 8 faces are out at once. Players can turn faces off in the config
 (Fog > Show Fog Faces).
 
-The library has one network channel (`immersivelibrary`: fog, poses, then player forms); anyone can still join a server with or without it.
+The library has one network channel (`immersivelibrary`: fog, poses, player forms, then crowd control holds); anyone can still join a server with or without it.
 
 ## Click claims
 
@@ -266,5 +266,5 @@ The setup:
 - **Fixed:** Forge 1.12.2-14.23.5.2860, ForgeGradle 3.0.197, Gradle 4.9 (the wrapper), mappings snapshot
   20171003-1.12, Java 8, and every outside mod at an exact file.
 
-Building: Java 8, `./gradlew build` (also runs the fog, fog face, pose and player form tests).
+Building: Java 8, `./gradlew build` (also runs the fog, fog face, pose, player form and crowd control tests).
 
