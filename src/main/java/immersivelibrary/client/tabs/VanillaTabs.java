@@ -25,9 +25,12 @@ import net.minecraftforge.fml.relauncher.SideOnly;
 public final class VanillaTabs
 {
 	public static final String RECIPE_BOOK = ImmersiveLibrary.MODID + ":recipe_book", ADVANCEMENTS = ImmersiveLibrary.MODID + ":advancements";
-	/** Vanilla's recipe book button: its id in the inventory, and its picture (plain at the top, lit below it, 20x18 each). */
-	private static final int RECIPE_BUTTON_ID = 10;
-	private static final ResourceLocation RECIPE_TEXTURE = new ResourceLocation("textures/gui/recipe_button.png");
+	/**
+	 * Vanilla's recipe book button: its id in the inventory, and its picture, which 1.12 keeps on the inventory's own sheet (20x18, plain at
+	 * RECIPE_U, RECIPE_V, lit RECIPE_LIT_V below it). recipe_button.png only came with 1.13: binding it here drew the missing texture.
+	 */
+	private static final int RECIPE_BUTTON_ID = 10, RECIPE_U = 178, RECIPE_V = 0, RECIPE_LIT_V = 19;
+	private static final ResourceLocation RECIPE_TEXTURE = new ResourceLocation("textures/gui/container/inventory.png");
 	/** What the advancements tab shows (placeholder): vanilla's knowledge book. */
 	private static final ItemStack ADVANCEMENTS_ICON = new ItemStack(Items.KNOWLEDGE_BOOK);
 
@@ -45,6 +48,12 @@ public final class VanillaTabs
 		/* The recipe book at the top, where its button sat; the advancements last. */
 		InventoryTabs.register(new RecipeBookTab());
 		InventoryTabs.register(new AdvancementsTab());
+	}
+
+	/** Whether {@code tab}'s screen is open in the inventory now, so its ribbon stays out (InventoryTabs): only the recipe book opens there. */
+	static boolean isOpen(Minecraft mc, InventoryTab tab)
+	{
+		return RECIPE_BOOK.equals(tab.id) && mc.player != null && mc.player.getRecipeBook().isGuiOpen();
 	}
 
 	/** The inventory has opened (InventoryTabs): finds vanilla's recipe book button, and hides it while the tab does its job. */
@@ -67,7 +76,7 @@ public final class VanillaTabs
 		public void drawIcon(Minecraft mc, int x, int y, boolean hovered)
 		{
 			mc.getTextureManager().bindTexture(RECIPE_TEXTURE);
-			GuiScreen.drawModalRectWithCustomSizedTexture(x, y, 0, hovered ? 19 : 0, ICON_WIDTH, ICON_HEIGHT, 256, 256);
+			GuiScreen.drawModalRectWithCustomSizedTexture(x, y, RECIPE_U, hovered ? RECIPE_LIT_V : RECIPE_V, ICON_WIDTH, ICON_HEIGHT, 256, 256);
 		}
 
 		@Override
