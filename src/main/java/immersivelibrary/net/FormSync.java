@@ -60,6 +60,14 @@ public final class FormSync
 			{
 				sendTo(event.getEntityPlayer(), new FormMessage(target.getEntityId(), grants));
 			}
+			else
+			{
+				// Drawn as themselves, said every time: a watcher who lost sight of them just before their form was taken
+				// still holds the old body for them (dropped only by the client's sweep), and would draw it again.
+				FormMessage none = new FormMessage();
+				none.entityId = target.getEntityId();
+				sendTo(event.getEntityPlayer(), none);
+			}
 		}
 	}
 

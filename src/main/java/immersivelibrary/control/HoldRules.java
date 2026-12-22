@@ -6,6 +6,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.Event;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
@@ -63,6 +64,16 @@ public final class HoldRules
 	public static void onEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event)
 	{
 		stop(event, event.getEntityPlayer());
+	}
+
+	/*
+	 * A dig under way when the hold began finishes on the server without a left click (the stop-digging packet, or the
+	 * delayed finish of a block broken faster than the client said): only this event comes, so it is stopped too.
+	 */
+	@SubscribeEvent(priority = EventPriority.HIGHEST)
+	public static void onBreakBlock(BlockEvent.BreakEvent event)
+	{
+		stop(event, event.getPlayer());
 	}
 
 	private static void stop(Event event, EntityPlayer player)
