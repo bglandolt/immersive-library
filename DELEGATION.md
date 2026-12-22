@@ -89,25 +89,20 @@ Shorthand used in the Agent column:
 
 | # | Work | Repo | Branch / PR (head) | Agent | Scope | Depends on | Blocked by | Built against IL | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| 1 | Player forms | IL | [#3](https://github.com/bglandolt/immersive-library/pull/3) `claude/wonderful-tesla-t1jl40` (fd0e278) | dev session | bodies, attachments, values, cues; one body per player, decided on the server | none | owner's review and merge | itself | C, H (56 tests) |
-| 2 | Player forms | TQR | [#268](https://github.com/bglandolt/TQR/pull/268) `claude/wonderful-tesla-t1jl40` (9e6d01a) | dev session | draws every body (werewolf, sheep, centaur, wither skeleton, giant, shade, bat) and attachment (ears, wings, eyes) | IL #3 | IL #3 | fd0e278 (`66314317cff8cb60`) and a1254b3 (`bb85921fae442f6f`) | C; compile, integrity, server-side checks |
-| 3 | Player forms | IC | [#172](https://github.com/bglandolt/immersivecombat-talent-update/pull/172) `claude/wonderful-tesla-t1jl40` (8943e21) | dev session | keystones give their looks by name; IC draws no player look; keystones with a look are off without TQR | IL #3, TQR #268 | TQR #268 | 76b5905 on fd0e278 (`66314317cff8cb60`); 8943e21 (docs only since) on a1254b3 | C; release compile; talent text check |
-| 4 | Centaur as mounted | IC | [#174](https://github.com/bglandolt/immersivecombat-talent-update/pull/174) `claude/centaur-mounted` (74f19f2), based on #172's branch | dev session | the centaur body counts as mounted for a Spartan lance's riding bonus, scaled by its own speed; no real mount | IC #172 | IC #172; retarget to `main` after #172 merges | fd0e278 (`66314317cff8cb60`) and a1254b3 (`bb85921fae442f6f`) | C; release compile; talent text check (73 talents) |
-| 6 | Spawning fixes and own-mob caps | ISP | [#2](https://github.com/bglandolt/immersive-spawning/pull/2) `claude/project-thread-q5u1du` (bfc1144), stacked on [#1](https://github.com/bglandolt/immersive-spawning/pull/1) `claude/animal-spawning` (e1f6c0b) | ISP/Vehicles overseer (fixes only); #1's agent unknown | #1: everything so far, horde fog through `FogApi`. #2: five spawning fixes (ffcb52f) and the cap on its own mobs (bfc1144) | IL `main` (`FogApi`); #2 on #1 | owner's review: #1, then #2 retargeted to `claude/stage-1-encounter-director` | fd0e278 (`66314317cff8cb60`) | C, H (221 tests, 0 failed) |
 | 7 | Toolchain on top of stages 1b–3 | Vehicles | [#2](https://github.com/bglandolt/immersive-vehicles/pull/2) `claude/project-thread-q5u1du` (58b0c46), stacked on [#1](https://github.com/bglandolt/immersive-vehicles/pull/1) `claude/project-thread-lv433y` (88cf056) | ISP/Vehicles overseer (fixes only); #1's agent unknown | #1: rider sync, any block shape, `.rcst` loading. #2: ForgeGradle 3.0.197, `0.0.0-dev` (97dada2) | none (doesn't use IL); #2 on #1 | owner's review: #1, then #2 retargeted to `main`. #2 merged #1 at 80efeb4, not 88cf056; merged together locally (not pushed), they build. Crash recovery can still copy or lose chest items (the overseer's review, open in #1) | n/a | C, H (#1 88cf056 merged with #2 58b0c46, by the coordinator: 66 tests, 0 failed, 1 skipped) |
 | 8 | Board pointers; `gradlew` executable | ISP, Vehicles | ISP [#3](https://github.com/bglandolt/immersive-spawning/pull/3), Vehicles [#3](https://github.com/bglandolt/immersive-vehicles/pull/3) (`claude/delegation-board` in each) | coordinator | a new `CLAUDE.md` with the pointer line; Vehicles' `gradlew` to mode 100755 | none | owner's review; independent of #1 and #2 | n/a | n/a |
-| 9 | Inventory tabs as ribbon bookmarks | IL | `claude/project-thread-3ihqdf`, no PR | owner's project chat (thread) | the tabs' look only: ribbons with a swallowtail end on the inventory's right edge, lit and further out on hover or while the recipe book is open; "Ribbon Look" off gives the plain tabs. No API change, same icons and clicks | IL `main` | owner's look in game | 598b376 (`9cf6a788264937f0`) | C, H (IL 70; ISP `81f4c54` 235, Vehicles `0138e67` 135, TQR `9e6d01a` and IC `74f19f2` built against it) |
+| 10 | Library commit and jar hash of TQR's compile at 51f7047d | TQR | [#304](https://github.com/bglandolt/TQR/pull/304) (merged, 6c0bb2f0) | the next TQR session that compiles | report the IL commit (the jar manifest's `Git-Commit`) and the first 16 characters of the jar's sha256, so the row meets rule 6. #304 records only "real `./gradlew compileJava` exit 0" | none | nobody has reported it yet | unrecorded | C (TQR #304) |
+| 11 | ISP #4 and #5 are not on ISP's default branch | ISP | [#4](https://github.com/bglandolt/immersive-spawning/pull/4) into `claude/project-thread-q5u1du` (c823053), [#5](https://github.com/bglandolt/immersive-spawning/pull/5) into `claude/project-thread-wwnyhp` (11262d1) | unassigned | both merged into their stacked base branches on 22 Dec after #2 had already merged, so #1's merge (ed6e2486) carried neither: new-land animals, dimension budget per pass, infected gangs counting toward caps, and the docs polish are only on those branches | ISP default `claude/stage-1-encounter-director` | owner: a new PR from `claude/project-thread-q5u1du` into the default branch, or drop them | n/a | S (GitHub PR state and ancestry, 22 Dec) |
 
-**Merge order.** 1 → 2 → 3 → 4 (each in-between state is built in `INTEGRATION_TESTS.md`). 6 and 7 are
-independent of 1–4: ISP compiles against IL `main`'s `FogApi`, which #3 doesn't change. Bring each branch up to date with its
-`main` by merging just before it lands: #3, #268 and #172 are behind their mains since the board merged, and the merges
-should be clean (the pointer lines are identical).
+**Merge order.** Player forms (IL #3 → TQR #268 → IC #172 → IC #174), ISP #1 and #2, and the ribbon tabs (IL #14) have
+merged; see "Merged since the board began". 7 and 8 are independent of each other's code (8 only adds a pointer file). 10
+waits on a TQR compile, and 11 on the owner's call.
 
 ### Unowned or unclaimed work found by the audit
 
 | Work | Repo | Branch (head) | What it is | Status | Needs |
 |---|---|---|---|---|---|
-| Swing poses for other players | IC (+ IL `Poses`) | `claude/library-poses` (d2e94d7, 18 Dec), no PR | IC swings, parry and shield bash shown to other players through IL's `Poses`, with a Mo' Bends extension; 8 Java files | kept, unmerged (owner, 19 Dec). Agent: dev session. Blocked by the player-forms set (IL #3, TQR #268, IC #172, #174) passing in game | then: merge it up to IC `main` and the `0.0.0-dev` jar, and open it as the next IC PR |
+| Swing poses for other players | IC (+ IL `Poses`) | `claude/library-poses` (d2e94d7, 18 Dec), no PR | IC swings, parry and shield bash shown to other players through IL's `Poses`, with a Mo' Bends extension; 8 Java files | kept, unmerged (owner, 19 Dec). Agent: dev session. Blocked by the player-forms set (IL #3, TQR #268, IC #172, #174; all merged 19 Dec) passing in game, which hasn't been run | then: merge it up to IC `main` and the `0.0.0-dev` jar, and open it as the next IC PR |
 | "Who draws the player" note | TQR | `claude/funny-davinci-rp9smr` (c4ee785, 19 Dec), after #266 merged | a `REMAINING.md` backlog note that reaches the same finding as player forms, and says it "waits on the owner" without naming IL #3, TQR #268 or IC #172 | `session_01PAuWKQd5AyVetEQWc5NBSC`, not reachable from the coordinator | owner: tell that session the fix exists, so nobody builds a second one (rule 4) |
 | TQR post-merge commits | TQR | `claude/funny-davinci-rp9smr` (6 more commits: the Lord's throne, the royal bed), `claude/loving-goodall-1w3ivu` (2: the Tormentor), `claude/project-thread-g6tbxr` (3: dialogue, no PR) | TQR-only gameplay work pushed after its PR merged | active TQR sessions, not reachable | nothing cross-mod; their own PRs |
 | Older IC ledger | IC | `docs/ECOSYSTEM_AUDIT.md` "Working ledger" | a second ledger from 18 Dec | now a pointer here, on IC `main` (#173) and on #172 | done |
@@ -117,12 +112,12 @@ should be clean (the pointer lines are identical).
 
 | System | Library side | Still in the mods | Redundant now | Row |
 |---|---|---|---|---|
-| Fog | `FogApi`, `FogFaces` on IL `main` | TQR draws its own: `HauntingSkyRenderer`, `HauntingClient`, `StormSignClient`, `CorruptSkyClient`. ISP uses `FogApi` (on its branch) | yes: TQR's fog fights ISP's horde fog once both ship | "TQR fog onto IL", unassigned |
+| Fog | `FogApi`, `FogFaces` on IL `main` | TQR draws its own: `HauntingSkyRenderer`, `HauntingClient`, `StormSignClient`, `CorruptSkyClient`. ISP uses `FogApi` (on its default branch since ISP #1 merged, 22 Dec) | yes: TQR's fog fights ISP's horde fog once both ship | "TQR fog onto IL", unassigned |
 | Screen vignettes | none | TQR: `DangerVignette`, `VampireOverlay`, `WerewolfStruggleClient`, `WerewolfPinClient`, `SandwormSwallowClient`, `BossStareClientHandler`; IC: `StatusVision` | stacking is not shared; nothing in the library yet | "Screen vignettes", unassigned |
-| Mo' Bends | `Poses`, `PoseEvents`, `client/mobends` on IL `main` | TQR's NPC animation data and `LayerGuardHeldItem`; IC's player-look renderers until #172 | the shared notes are still in IC's `docs/MO_BENDS.md`; `claude/library-poses` is unclaimed | "Mo' Bends notes", unassigned |
-| Player forms | IL #3 | IC: `DreadKnightLook`, `ShadowformLook`, `BatFormRender`, `CentaurLook`, `TitanRender`; TQR: `PolymorphClientHandler`, `WerewolfPlayerRenderHandler` | yes until rows 1–3 merge; then IC's renderers are deleted by #172 | rows 1–4 |
+| Mo' Bends | `Poses`, `PoseEvents`, `client/mobends` on IL `main` | TQR's NPC animation data and `LayerGuardHeldItem`. IC's player-look renderers were deleted by #172 (merged 19 Dec) | the shared notes are still in IC's `docs/MO_BENDS.md`; `claude/library-poses` is unclaimed | "Mo' Bends notes", unassigned |
+| Player forms | `PlayerForms`, `PlayerFormEvent`, `PlayerFormCueEvent`, `client/forms`, `forms/FormGrants` on IL `main` (IL #3) | TQR draws every body and attachment through `PlayerForms` (`form/*Look`, `LayerFormAttachments`, `PolymorphClientHandler`, `WerewolfPlayerRenderHandler`), as the provider. IC draws no player look: `talent/KeystoneForms` gives its keystones' looks by name | none. IC's `DreadKnightLook`, `ShadowformLook`, `BatFormRender`, `CentaurLook` and `TitanRender` are gone from IC `main` (#172) | merged 19 Dec; not run in game |
 | Input (clicks) | `ClickClaims` on IL `main` | IC's handler and TQR's struggle, selector and bite all claim through it | none found. Vehicles has no input code yet | merged; P7 not run in game |
-| Typed links | none | 35 lookups by name (IC → TQR 25, TQR → IC 8, ISP → TQR 2) | — | "Typed links", unassigned |
+| Typed links | none | 35 lookups by name (IC → TQR 25, TQR → IC 8, ISP → TQR 2). Also IC's `talent/KeystoneForms.java:31-48`: the form names `toroquest:centaur`, `wither_skeleton`, `giant`, `shade`, `bat`, the eight attachments (`elf_ears`, the three `dragon_wings*`, the three `dragon_eyes_*`, `valkyrie_wings`) and the `wing_beat` cue, as strings. They match TQR's `form/TQForms.java:52,61-70` today (checked 22 Dec, IC d0013f2, TQR 6c0bb2f0); a rename in TQR quietly turns those keystones' looks off, with no error | — | "Typed links", unassigned |
 
 ### Waiting on the audit (unassigned)
 
@@ -130,9 +125,9 @@ These stay unassigned until the owner says so. No new migration starts before th
 
 | Work | Repo | Scope | Depends on |
 |---|---|---|---|
-| Screen vignettes | IL, IC, TQR | the library draws and stacks them; IC and TQR decide when each shows | player forms merged |
-| TQR fog onto IL | IL, TQR | the haunting sky, storm sign and corrupt sky drawn by IL's fog stack, so they stop fighting ISP's | player forms merged |
-| Typed links | IL, IC, TQR, ISP | one contract per group of links (NPC combat, curses, reputation, regions, effects) | player forms merged |
+| Screen vignettes | IL, IC, TQR | the library draws and stacks them; IC and TQR decide when each shows | player forms merged (done 19 Dec) |
+| TQR fog onto IL | IL, TQR | the haunting sky, storm sign and corrupt sky drawn by IL's fog stack, so they stop fighting ISP's | player forms merged (done 19 Dec) |
+| Typed links | IL, IC, TQR, ISP | one contract per group of links (NPC combat, curses, reputation, regions, effects) | player forms merged (done 19 Dec) |
 | Mo' Bends notes | IL, IC | the shared part of IC's `docs/MO_BENDS.md` moves here; IC keeps the notes on its own swings | the owner's call on `claude/library-poses` |
 | Vehicles conflicts | Vehicles, IL | audit shared input, rendering, camera and movement against the other mods before anything moves | Vehicles #1 |
 
@@ -143,8 +138,12 @@ These stay unassigned until the owner says so. No new migration starts before th
 | The board | IL #4 | 4ae68e2 |
 | Board pointers | IC #173, TQR #271 | db3859f, c35b17e |
 | The coordinator's audit and ledger | IL #5 | a4c0457 |
-| Click claims | IL `main`, IC #170, TQR #263 | merged earlier; P7 not run in game |
-| Crowd control; the centaur's speed and mount refusal moved to TQR | IL #11, TQR #295, IC #178 | f6e9230, 107838e5, b008c8c3 (19 Dec); not run in game |
+| Click claims | IL `main`, IC #170, TQR #263 | IC bb58be42, TQR 69537a60 (18 Dec); P7 not run in game |
+| Player forms; the centaur counts as mounted | IL #3, TQR #268, IC #172, IC #174 | 0598d28, 84822b47, f05884e8, 65c88ac7 (19 Dec); not run in game |
+| Crowd control; the centaur's speed and mount refusal moved to TQR | IL #11, TQR #295, IC #178 | f6e9230, 107838e5, b008c8c3 (19 Dec); not run in game. TQR's `QuestLogEvents` still opens the quest log while the player is held (no `isHeld` check on TQR `main` 6c0bb2f0); TQR prompt 3 fixes it |
+| Crowd control: three hold fixes (dig finishing, gone players, watchers' old bodies) | IL #13 | bb83218 (22 Dec); not run in game |
+| Inventory tabs as ribbon bookmarks | IL #14 | d9797b4 (22 Dec); not run in game |
+| Immersive Spawning, everything so far; spawning fixes and own-mob caps | ISP #1 (into `claude/stage-1-encounter-director`), ISP #2 (into #1's branch) | ed6e248, fface59 (22 Dec); not run in game. #4 and #5 missed it: row 11 |
 
 ## Audit of all five repositories (coordinator, 19 Dec)
 
