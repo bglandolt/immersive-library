@@ -38,8 +38,9 @@ public final class HeldInput
 	public static void register()
 	{
 		MinecraftForge.EVENT_BUS.register(new HeldInput());
-		// After a struggle's claim (a hold struggled out of keeps its clicks), before any menu, ability or swing.
-		ClickClaims.register(CLAIMANT, ClickClaims.HELD, (mc, button) -> CrowdControl.isHeld(mc.player));
+		// After a struggle's claim (a hold struggled out of keeps its clicks), before any menu, ability or swing; keys too,
+		// so a key claimant of a lower rank is never asked for a held player (onKey below spends the rest as before).
+		ClickClaims.register(CLAIMANT, ClickClaims.HELD, (mc, button) -> CrowdControl.isHeld(mc.player), true);
 	}
 
 	/** On the main thread, as every message. */

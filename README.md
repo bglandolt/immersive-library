@@ -61,6 +61,32 @@ sight at 12 chunks. `FogApi` is only ever added to, never changed. Players can t
 (Fog > Show Fog From Mods). Leaving a world or changing dimension clears every fog: a mod that wants its fog in the new
 dimension asks again (on the server, from `PlayerChangedDimensionEvent`).
 
+Since `FogApi.VERSION` 2 there are two more kinds of fog, and a way to read the finished colour:
+
+```java
+// Fog thicker than linear fog can show. Thickness is a place on one ramp: up to 0.5 the world's linear fog closes in
+// to 48 blocks; from 0.5 it is exponential (EXP2) fog, until 1/16 of a thing is left at 21 blocks at 1.
+FogApi.request("mymod:haunting", Fog.exponential(0x353638, 1.0F, 240).withNightShare(0.3F));
+FogApi.request("mymod:haze", Fog.exponential(0x5e7a96, 0.6F, 240).withThickestSight(21.0F));
+
+// Colour only: each channel becomes the fog's brightness times a multiplier (0-2), turned 0.45 of the way.
+FogApi.request("mymod:eye", Fog.tint(0.95F, 0.72F, 1.25F, 0.45F, 40));
+
+// The fog colour once every mod's tint has had its turn, for a sky renderer or particles to match (client).
+float[] rgb = FogApi.finalColour();
+```
+
+- An exponential fog's colour turns as far as its thickness (`withColourShare` changes that); `withNightShare` sets
+  how dark its colour is at night (default 0.2, the sky's own).
+- Past halfway the library draws the fog in Forge's `FogDensity` event and cancels it. Every other fog, linear ones
+  too, is folded into that density (a linear fog counts as the density that leaves 2% where it ends), so a horde's fog
+  still closes in under a haunting.
+- Ask here rather than cancelling `FogDensity` yourself. Forge 1.12.2 (`EntityRenderer.setupFog`) skips vanilla's
+  fog and `RenderFogEvent` whenever `FogDensity` is cancelled, which drops every linear fog drawn there. The library
+  also folds its fogs into a `FogDensity` another mod cancelled, only ever thicker, but only one of them can set the
+  fog's mode.
+- A server can send these fogs too; a client with an older library draws them as plain linear fog.
+
 ## Poses
 
 Poses a mod puts players and mobs in. The library holds the shared part only: which entity is in which pose, how far
@@ -147,7 +173,22 @@ ClickClaims.register("mymod:struggle", ClickClaims.STRUGGLE, (mc, button) -> {
 });
 ```
 
-Only mouse buttons: a key bound to attack or use on the keyboard stays each mod's own.
+Keys too (`ClickClaims.VERSION` 2), for a claimant that asks: register with `keys` true, and a key bound to attack or
+use is offered to it in the same order of ranks. A key press claimed is spent before vanilla reads it (the binding let
+go and its queued presses read). Forge's `KeyInputEvent` can't be cancelled, so a mod that acts on every key press
+itself asks `ClickClaims.isClaimed(keyEvent)`. A claimant registered without `keys` is asked about the mouse only, as
+before, so a mod that still handles keys itself isn't asked twice about one press; when it moves its keys here, it
+deletes its own key handler. The library's `HELD` claimant asks for keys.
+
+```java
+ClickClaims.register("mymod:bite", ClickClaims.ABILITY, (mc, button) -> bite(mc, button), true);
+
+@SubscribeEvent(priority = EventPriority.LOW)
+public void onKey(InputEvent.KeyInputEvent event) {
+    if ( ClickClaims.isClaimed(event) ) return;  // another mod's claim took it
+    ...
+}
+```
 
 ## Player forms
 

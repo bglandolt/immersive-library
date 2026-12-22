@@ -3,6 +3,9 @@ package immersivelibrary.api;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import org.junit.Test;
 
 public class FogTest
@@ -52,5 +55,42 @@ public class FogTest
 	{
 		assertEquals(Fog.of(0x101010, 0.5F, 40), Fog.of(0x101010, 0.5F, 40));
 		assertEquals(Fog.of(0x101010, 0.5F, 40).hashCode(), Fog.of(0x101010, 0.5F, 40).hashCode());
+	}
+
+	@Test
+	public void plainFogStaysPlain()
+	{
+		Fog f = Fog.of(0x101010, 0.5F, 40);
+		assertTrue(f.isPlain());
+		assertEquals(Fog.Kind.LINEAR, f.kind());
+		assertEquals(1.0F, f.colourShare(), 0.0F);
+		assertEquals(Fog.DEFAULT_NIGHT_SHARE, f.nightShare(), 0.0F);
+		assertFalse(f.withNightShare(0.3F).isPlain());
+	}
+
+	@Test
+	public void exponentialColourFollowsThickness()
+	{
+		Fog f = Fog.exponential(0x353638, 0.6F, 240);
+		assertTrue(f.isExponential());
+		assertEquals(0.6F, f.colourShare(), 1e-6F);
+		assertEquals(Fog.DEFAULT_THICKEST_SIGHT, f.thickestSight(), 0.0F);
+		assertEquals(0.3F, f.withThickness(0.3F).colourShare(), 1e-6F);
+		assertEquals(0.5F, f.withColourShare(0.5F).withThickness(0.3F).colourShare(), 1e-6F);
+		assertEquals(Fog.MIN_THICKEST_SIGHT, f.withThickestSight(1.0F).thickestSight(), 0.0F);
+		assertNotEquals(f, Fog.of(0x353638, 0.6F, 240));
+	}
+
+	@Test
+	public void tintHasNoThickness()
+	{
+		Fog t = Fog.tint(0.95F, 0.72F, 1.25F, 0.45F, 40);
+		assertTrue(t.isTint());
+		assertEquals(0.0F, t.thickness(), 0.0F);
+		assertEquals(1.25F, t.tintBlue(), 1e-6F);
+		assertEquals(0.45F, t.colourShare(), 1e-6F);
+		assertEquals(Fog.MAX_TINT, Fog.tint(5.0F, 1.0F, 1.0F, 1.0F, 0).tintRed(), 0.0F);
+		assertEquals(t, Fog.fromParts(t.kind(), t.colour(), t.thickness(), t.fadeTicks(), t.thickestSight(), t.colourShare(), t.nightShare(),
+				t.tintRed(), t.tintGreen(), t.tintBlue()));
 	}
 }
