@@ -24,12 +24,20 @@ import net.minecraft.entity.player.EntityPlayerMP;
  * in open air only (never under water, in lava or while blind). It never makes the fog thinner than it already is.
  * Players can turn it off on their client (config: Fog > Show Fog From Mods). Leaving a world or changing dimension clears it all.</p>
  *
+ * <p>Version 2 added two kinds of {@link Fog}: {@link Fog#exponential} (fog thicker than linear fog can show, drawn
+ * as EXP2 past the halfway of its ramp, with every other fog folded in) and {@link Fog#tint} (colour only, keeping the
+ * brightness beneath); a fog's own night share ({@link Fog#withNightShare}); and {@link #finalColour}, the fog colour
+ * once every tint has had its turn, for a mod's own sky to match. A mod that wants thick fog asks here instead of
+ * cancelling Forge's FogDensity event itself: cancelling it makes Forge skip RenderFogEvent, so every other mod's linear
+ * fog would be lost. (The library folds its fogs into a FogDensity another mod has cancelled, so they aren't lost
+ * either way, but only one of them can be the one that sets the mode.)</p>
+ *
  * <p>This class is the library's promise to other mods: methods here are only ever added to, never changed.</p>
  */
 public final class FogApi
 {
 	/** Goes up by one when something is added here. */
-	public static final int VERSION = 1;
+	public static final int VERSION = 2;
 
 	/** Every fog shown on this client. Client main thread only. */
 	private static final FogStack CLIENT = new FogStack();
@@ -93,6 +101,20 @@ public final class FogApi
 	public static boolean isShowing(String source)
 	{
 		return CLIENT.has(source);
+	}
+
+	/**
+	 * The fog colour this frame, once every mod's tint and the library's own have had their turn, as {r, g, b} 0-1;
+	 * read on the client after Forge's FogColors event (from a sky renderer, a particle, RenderWorldLastEvent). Null
+	 * on a server, or when the renderer's colour can't be read. Client main thread only. Version 2.
+	 */
+	public static float[] finalColour()
+	{
+		if (net.minecraftforge.fml.common.FMLCommonHandler.instance().getSide() != net.minecraftforge.fml.relauncher.Side.CLIENT)
+		{
+			return null;
+		}
+		return immersivelibrary.client.FogEvents.finalColour();
 	}
 
 	/** The client's fogs. For the library's own render handler. */

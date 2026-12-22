@@ -33,21 +33,72 @@ public final class FogStack
 	/** What the mixed fog is at a moment; null from {@link #mix} means no fog of ours. */
 	public static final class Mix
 	{
+		private static final float[] NONE = new float[0];
+
 		public final float red;
 		public final float green;
 		public final float blue;
 		/** How far the colour is turned toward ours, 0-1. */
 		public final float colourAmount;
-		/** 0-1, already scaled by how far each fog has faded in. */
+		/** Linear fogs' thickness, 0-1, already scaled by how far each fog has faded in. */
 		public final float thickness;
+		/** The colour's brightness at night as a share of its daylight colour (weighted like the colour). */
+		public final float nightShare;
+		/** The tints' multipliers (weighted mean) and how far they turn, 0-1. */
+		public final float tintRed;
+		public final float tintGreen;
+		public final float tintBlue;
+		public final float tintAmount;
+		/** Each exponential fog's place on its ramp (thickness times faded in), and its thickest sight; same length. */
+		public final float[] exponentialRamps;
+		public final float[] exponentialThickest;
 
 		Mix(float red, float green, float blue, float colourAmount, float thickness)
+		{
+			this(red, green, blue, colourAmount, thickness, Fog.DEFAULT_NIGHT_SHARE, 1.0F, 1.0F, 1.0F, 0.0F, NONE, NONE);
+		}
+
+		Mix(float red, float green, float blue, float colourAmount, float thickness, float nightShare, float tintRed, float tintGreen, float tintBlue,
+				float tintAmount, float[] exponentialRamps, float[] exponentialThickest)
 		{
 			this.red = red;
 			this.green = green;
 			this.blue = blue;
 			this.colourAmount = colourAmount;
 			this.thickness = thickness;
+			this.nightShare = nightShare;
+			this.tintRed = tintRed;
+			this.tintGreen = tintGreen;
+			this.tintBlue = tintBlue;
+			this.tintAmount = tintAmount;
+			this.exponentialRamps = exponentialRamps;
+			this.exponentialThickest = exponentialThickest;
+		}
+
+		/** True when an exponential fog shows at all. */
+		public boolean hasExponential()
+		{
+			for (float r : this.exponentialRamps)
+			{
+				if (r > 0.0F)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+
+		/** True when an exponential fog is past the halfway of its ramp, so the fog is drawn exponential. */
+		public boolean exponentialPastHalfway()
+		{
+			for (float r : this.exponentialRamps)
+			{
+				if (r >= 0.5F)
+				{
+					return true;
+				}
+			}
+			return false;
 		}
 	}
 
@@ -164,7 +215,16 @@ public final class FogStack
 		float r = 0.0F;
 		float g = 0.0F;
 		float b = 0.0F;
+		float night = 0.0F;
 		float weights = 0.0F;
+		float tr = 0.0F;
+		float tg = 0.0F;
+		float tb = 0.0F;
+		float tintAmount = 0.0F;
+		float tintWeights = 0.0F;
+		float[] ramps = new float[this.entries.size()];
+		float[] thickest = new float[this.entries.size()];
+		int exponentials = 0;
 		for (Entry e : this.entries.values())
 		{
 			float s = e.last + (e.strength - e.last) * p;
@@ -172,19 +232,59 @@ public final class FogStack
 			{
 				continue;
 			}
-			thickness = Math.max(thickness, s * e.fog.thickness());
-			amount = Math.max(amount, s);
+			Fog f = e.fog;
+			if (f.isTint())
+			{
+				float w = s * Math.max(0.05F, f.colourShare());
+				tr += f.tintRed() * w;
+				tg += f.tintGreen() * w;
+				tb += f.tintBlue() * w;
+				tintWeights += w;
+				tintAmount = Math.max(tintAmount, s * f.colourShare());
+				continue;
+			}
+			if (f.isExponential())
+			{
+				ramps[exponentials] = s * f.thickness();
+				thickest[exponentials] = f.thickestSight();
+				exponentials++;
+			}
+			else
+			{
+				thickness = Math.max(thickness, s * f.thickness());
+			}
+			amount = Math.max(amount, s * f.colourShare());
 			// A thin fog still counts a little toward the colour, so a colour-only fog (thickness 0) still tints.
-			float w = s * Math.max(0.05F, e.fog.thickness());
-			r += e.fog.red() * w;
-			g += e.fog.green() * w;
-			b += e.fog.blue() * w;
+			float w = s * Math.max(0.05F, f.thickness());
+			r += f.red() * w;
+			g += f.green() * w;
+			b += f.blue() * w;
+			night += f.nightShare() * w;
 			weights += w;
 		}
-		if (weights <= 0.0F)
+		if (weights <= 0.0F && tintWeights <= 0.0F)
 		{
 			return null;
 		}
-		return new Mix(r / weights, g / weights, b / weights, amount, thickness);
+		if (exponentials < ramps.length)
+		{
+			ramps = java.util.Arrays.copyOf(ramps, exponentials);
+			thickest = java.util.Arrays.copyOf(thickest, exponentials);
+		}
+		float red = weights > 0.0F ? r / weights : 0.0F;
+		float green = weights > 0.0F ? g / weights : 0.0F;
+		float blue = weights > 0.0F ? b / weights : 0.0F;
+		float nightShare = weights > 0.0F ? night / weights : Fog.DEFAULT_NIGHT_SHARE;
+		// Back to the exact default when every fog uses it, so the old fogs draw exactly as before.
+		if (Math.abs(nightShare - Fog.DEFAULT_NIGHT_SHARE) < 1.0e-6F)
+		{
+			nightShare = Fog.DEFAULT_NIGHT_SHARE;
+		}
+		if (tintWeights <= 0.0F)
+		{
+			return new Mix(red, green, blue, amount, thickness, nightShare, 1.0F, 1.0F, 1.0F, 0.0F, ramps, thickest);
+		}
+		return new Mix(red, green, blue, amount, thickness, nightShare, tr / tintWeights, tg / tintWeights, tb / tintWeights, tintAmount, ramps,
+				thickest);
 	}
 }

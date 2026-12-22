@@ -179,4 +179,64 @@ public class FogStackTest
 		assertTrue(s.isEmpty());
 		assertNull(s.mix(1.0F));
 	}
+
+	@Test
+	public void exponentialFogsKeepOutOfTheLinearThickness()
+	{
+		FogStack s = new FogStack();
+		s.request("isp:horde", Fog.of(0x808080, 0.4F, 0));
+		s.request("tqr:haunting", Fog.exponential(0x353638, 1.0F, 10));
+		ticks(s, 5);
+		FogStack.Mix m = s.mix(1.0F);
+		assertEquals(0.4F, m.thickness, 1e-5F);
+		assertEquals(1, m.exponentialRamps.length);
+		assertEquals(0.5F, m.exponentialRamps[0], 1e-5F);
+		assertEquals(21.0F, m.exponentialThickest[0], 0.0F);
+		assertTrue(m.hasExponential());
+		assertTrue(m.exponentialPastHalfway());
+	}
+
+	@Test
+	public void plainFogsMixAsBefore()
+	{
+		FogStack s = new FogStack();
+		s.request("a:b", Fog.of(0xFF0000, 0.5F, 0));
+		s.request("a:c", Fog.of(0x0000FF, 0.5F, 0));
+		ticks(s, 1);
+		FogStack.Mix m = s.mix(1.0F);
+		assertEquals(0.5F, m.red, 1e-5F);
+		assertEquals(0.5F, m.blue, 1e-5F);
+		assertEquals(1.0F, m.colourAmount, 0.0F);
+		assertEquals(Fog.DEFAULT_NIGHT_SHARE, m.nightShare, 0.0F);
+		assertEquals(0.0F, m.tintAmount, 0.0F);
+		assertFalse(m.hasExponential());
+	}
+
+	@Test
+	public void aTintAloneStillMixes()
+	{
+		FogStack s = new FogStack();
+		s.request("tqr:corrupt", Fog.tint(0.95F, 0.72F, 1.25F, 0.45F, 0));
+		ticks(s, 1);
+		FogStack.Mix m = s.mix(1.0F);
+		assertNotNull(m);
+		assertEquals(0.0F, m.colourAmount, 0.0F);
+		assertEquals(0.0F, m.thickness, 0.0F);
+		assertEquals(0.45F, m.tintAmount, 1e-5F);
+		assertEquals(1.25F, m.tintBlue, 1e-5F);
+	}
+
+	@Test
+	public void hazeColoursAsFarAsItIsThick()
+	{
+		FogStack s = new FogStack();
+		s.request("tqr:haze", Fog.exponential(0x5E7A96, 0.6F, 0).withNightShare(0.3F));
+		ticks(s, 1);
+		FogStack.Mix m = s.mix(1.0F);
+		assertEquals(0.6F, m.colourAmount, 1e-5F);
+		assertEquals(0.3F, m.nightShare, 1e-5F);
+		// 0.6 is past halfway: exponential, leaving 1/16 at about 43 blocks (the haunting's "some forty").
+		assertTrue(m.exponentialPastHalfway());
+		assertEquals(42.6F, FogMath.exponentialEnd(192.0F, m.exponentialRamps[0], m.exponentialThickest[0]), 0.01F);
+	}
 }

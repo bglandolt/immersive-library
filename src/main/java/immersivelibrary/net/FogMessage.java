@@ -7,7 +7,14 @@ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
 import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
 import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
 
-/** Server to client: show a source's fog, or let it go. A few bytes, sent only when something changes. */
+/**
+ * Server to client: show a source's fog, or let it go. A few bytes, sent only when something changes.
+ * <p>
+ * A fog that isn't plain ({@link Fog#isPlain}: exponential, a tint, or a colour or night share of its own) carries its
+ * extra parts after the first version's bytes. A client with the first version reads what it knows and leaves the rest
+ * (it draws the fog as linear fog of the same colour and thickness); a message from a first-version server has none,
+ * and reads as a plain fog.
+ */
 public final class FogMessage implements IMessage
 {
 	public String source = "";
@@ -46,6 +53,19 @@ public final class FogMessage implements IMessage
 			float thickness = buf.readFloat();
 			int fade = buf.readInt();
 			this.fog = Fog.of(colour, thickness, fade);
+			if (buf.readableBytes() >= 1 + 4 * 6)
+			{
+				int kind = buf.readUnsignedByte();
+				float thickest = buf.readFloat();
+				float colourShare = buf.readFloat();
+				float nightShare = buf.readFloat();
+				float tintRed = buf.readFloat();
+				float tintGreen = buf.readFloat();
+				float tintBlue = buf.readFloat();
+				Fog.Kind[] kinds = Fog.Kind.values();
+				this.fog = Fog.fromParts(kind < kinds.length ? kinds[kind] : Fog.Kind.LINEAR, colour, thickness, fade, thickest, colourShare, nightShare,
+						tintRed, tintGreen, tintBlue);
+			}
 		}
 		else
 		{
@@ -64,6 +84,16 @@ public final class FogMessage implements IMessage
 			buf.writeInt(this.fog.colour());
 			buf.writeFloat(this.fog.thickness());
 			buf.writeInt(this.fog.fadeTicks());
+			if (!this.fog.isPlain())
+			{
+				buf.writeByte(this.fog.kind().ordinal());
+				buf.writeFloat(this.fog.thickestSight());
+				buf.writeFloat(this.fog.colourShare());
+				buf.writeFloat(this.fog.nightShare());
+				buf.writeFloat(this.fog.tintRed());
+				buf.writeFloat(this.fog.tintGreen());
+				buf.writeFloat(this.fog.tintBlue());
+			}
 		}
 		else
 		{
