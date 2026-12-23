@@ -106,8 +106,9 @@ Shorthand used in the Agent column:
 11 and 12: either order; the TQR half of 11 first is tidier. **Priority** (owner, 23 Dec): finish the animation and combat
 work (rows 12 and 13) before anything that widens a shared interface.
 
-Row 10 (TQR's compile with its library commit and jar hash) is done. The current one-jar build is library `main` a4aec68,
-jar `cf24d303f6816549`, with every mod's `main` and IC #181 built against it (`INTEGRATION_TESTS.md`, 23 Dec).
+Row 10 (TQR's compile with its library commit and jar hash) is done. The current one-jar build is the library at 3ad09ac
+(IL `main`'s code since #20), jar `55af84f90f5cbf9b`, with every mod and IC #181 built against it (`INTEGRATION_TESTS.md`,
+23 Dec).
 
 **Row 11 and the boss look owner: settled** (owner, 23 Dec). The boss look owner draws the Tormentor's sword. The dev
 session owns its registration, drop, combat properties and integration, and hands the look over with a note in TQR's
