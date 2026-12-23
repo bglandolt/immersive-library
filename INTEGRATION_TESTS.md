@@ -50,26 +50,9 @@ gives another hash: record the commit and the hash of the jar actually used.
 | TQR | #268 (9e6d01a) | built | C |
 | Vehicles | n/a | doesn't use the library | n/a |
 
-**Current: one library jar for every mod** (integration owner, 23 Dec). This replaces the two parallel tables of 23 Dec
-(against 62c6678, jars `25dd2d24b1b0b5cf` and `982b7270e8a55ab4`), which agreed.
-
-The library was built once at `main` a4aec68 (85 tests, 0 failed). Its jar's sha256 starts `cf24d303f6816549`. ForgeGradle's
-shared cache of the remapped library (`deobf_dependencies/bglandolt/immersivelibrary/0.0.0-dev...`) was emptied first,
-since every build is named `0.0.0-dev` and a stale copy would go unnoticed. Each mod was then built with
-`-PimmersiveLibraryDir` pointing at that one file, and both hashes were taken after every build:
-
-| Mod | Head | Result | Input jar | Remapped jar it compiled against | Evidence |
-|---|---|---|---|---|---|
-| IC | `main` d0013f2 | built; no unit tests | `cf24d303f6816549` | `ab6993a63adf7e9d` | C |
-| IC | #181 (b717505) | built; 6 tests, 0 failed | `cf24d303f6816549` | `ab6993a63adf7e9d` | C, H |
-| TQR | `main` 3e16342 | built; no unit tests | `cf24d303f6816549` | `ab6993a63adf7e9d` | C |
-| ISP | `main` 0cfe295 | built; 235 tests, 0 failed | `cf24d303f6816549` | `ab6993a63adf7e9d` | C, H |
-| Vehicles | `main` 4eaf30b | built; 146 tests, 0 failed, 1 skipped | `cf24d303f6816549` | `ab6993a63adf7e9d` | C, H |
-
-Both jars name `Git-Commit: a4aec68`. The hashes are identical across all mods. A rebuild of the library gives a new hash
-(the manifest is stamped each time), so a mod's result counts only with the hash it was built against.
-
-**Merged 23 Dec: IL #20, ISP #11, Vehicles #16** (integration owner). Built before merging, each PR containing its base's tip. The library built once at IL #20's head 3ad09ac
+**Current: one library jar for every mod** (integration owner, 23 Dec). This is what every `main` holds now: IL `main`
+has IL #20's code (3ad09ac), ISP `main` has #11 (000c435) and Vehicles `main` has #16 (ca35a10). Each merge commit has the
+same files as the head built here. It replaces the earlier tables of 23 Dec (against 62c6678 and a4aec68), which agreed. The library built once at IL #20's head 3ad09ac
 (86 tests, 0 failed), jar `55af84f90f5cbf9b`; the remapped-library cache emptied first. Every build used that one file, and the
 remapped copy hashed `1cd63d61a345a47e` after each:
 
