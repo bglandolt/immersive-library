@@ -51,10 +51,11 @@ entry gives its date.
 
 ## Rules between the mods
 
-- **No text to players, in every mod** (owner, 23 Dec):
-  - No chat lines, action-bar lines, titles, toasts, notices or warnings in play: not for success, refusal, errors or
-    tips. Feedback is a sound, particles, movement, or state shown in the world or on the HUD. Errors go to the log file.
-  - It was IC's and TQR's rule. It now covers Immersive Vehicles, Immersive Spawning and the library too.
+- **No status text, in every mod** (owner, 23 Dec):
+  - No chat or action-bar lines that tell the player what just happened: done, refused, progress, errors, tips. Show it
+    with a sound, particles, movement or state in the world or on the HUD, or leave it out. Errors go to the log file.
+  - This is about status text only. Text that is the content stays: Immersive Combat's talent descriptions, item names,
+    menus. Each mod's own rules on other text still apply.
 
 - **API changes** (owner, 19 Dec):
   - While a migration is under way, a public class in `api` keeps working for every mod that uses it. Change it only by
