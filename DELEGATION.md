@@ -10,7 +10,8 @@ it, and the order it merges in.
 
 ## Who does what
 
-- **The owner** makes every design and gameplay decision, and is the only one who merges.
+- **The owner** makes every design and gameplay decision, and approves every merge. The integration owner carries the merge
+  out once the owner says yes.
 - **The coordinator** is a dedicated session. It manages the work and does none of the development itself. It:
   - owns this board and `INTEGRATION_TESTS.md`, and proposes changes to `ARCHITECTURE.md`;
   - assigns cross-mod work, and stops two agents from building the same thing;
@@ -24,6 +25,11 @@ it, and the order it merges in.
   `claude/project-thread-q5u1du`), takes its direction from this board, and doesn't touch the library or other sessions
   (owner, 19 Dec, replacing the split recorded earlier that day). Cross-mod coordination for ISP, IL and Vehicles is the
   coordinator's.
+- **The integration owner** is the coordinator (owner's direction, 23 Dec: one integration owner; parallel development is
+  useful, parallel integration and duplicate audits are not). It alone runs the one-jar builds, keeps this board and
+  `INTEGRATION_TESTS.md`, and merges, each merge with the owner's yes. Other sessions develop, and send their rows and
+  results to it rather than editing the board or running integration builds. This replaces the line that the owner handed
+  merging IL, ISP and Vehicles to an unnamed Claude session on 21 Dec.
 - **Development agents** report their progress to the coordinator, and keep their own rows below up to date.
 - **The boss look owner** (owner, 19 Dec) is the agent working on ToroQuest's Tormentor (`session_01HBJzEvzrhNfiBj4ne8bx6W`).
   It owns all boss artwork and animation refinements in every mod: models, textures, feathers and detail, poses, and how
@@ -67,8 +73,11 @@ it, and the order it merges in.
    Evidence codes used in the ledger:
    - **S:** source read;
    - **C:** real Forge compile;
-   - **H:** headless or unit tests;
-   - **G:** in game.
+   - **H:** unit tests;
+   - **R:** automated runtime test: the game run by an agent or a script (a dedicated server, scripted or headless
+     clients). It shows the code runs as the test drives it;
+   - **G:** the owner's gameplay approval in game. It shows the owner has played it and accepts it. Only the owner
+     records a G, and an R never stands in for one (owner, 23 Dec).
 5. **A move into the library is done when all four hold:**
    - the owner has checked in game that it behaves as before;
    - the old handlers are deleted from the mods;
@@ -89,12 +98,30 @@ Shorthand used in the Agent column:
 
 | # | Work | Repo | Branch / PR (head) | Agent | Scope | Depends on | Blocked by | Built against IL | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| - | Nothing open | | | | | | | | |
+| 11 | Giant weapons: only a player with the Titan keystone wields them | IC, TQR | IC: its own PR, to be split out of #181 (now on #181 at b717505); TQR `claude/tormentor-sword` (a085dcf92, from `main` d86bc20d9), local, not pushed | dev session: the IC list and rule; the sword's registration, drop, combat properties and integration. The boss look owner: the sword's artwork (owner, 23 Dec) | IC: a 'Giant Weapons' list in `bettercombat.cfg`, checked on the client and the server. TQR: `toroquest:tormentor_sword`, dropped by a slain Tormentor, with a placeholder look until the boss look owner draws it (asked of the dev session, 23 Dec; not yet confirmed) | none; the only link is the item id in IC's default list (no reflection). Either order | the IC split; the boss look owner's art (hand-off note in TQR's `.claude/handoff/`); the owner's yes to push the TQR branch | IC #181 b717505: a4aec68, `cf24d303f6816549` (integration owner); the TQR branch: a4aec68, `cad64a37c1c3957b` (dev session) | C; R reported by the dev session (a dedicated server and two clients; what drove them to be confirmed). Not run: shaders, left-handed players, sound. No G |
+| 12 | Combat polish | IC | [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) (b717505; 157 files, +11,193/-2,112) | dev session | attacks on dedicated servers, rebuilt swings, third-person poses, config. Row 11's list leaves it (owner, 23 Dec) | none | the split of row 11; owner's review | b717505: a4aec68, `cf24d303f6816549` (`INTEGRATION_TESTS.md`, 23 Dec) | C, H (6 tests, 0 failed) |
+| 13 | The owner's animation review: TQR's human animations (talking, sitting, mannerisms, attacks) and IC's swings | TQR, IC | TQR `claude/human-animations`, local, on top of [#336](https://github.com/bglandolt/TQR/pull/336) (merged 23 Dec); IC to follow | dev session | animation data and swings in each mod; no boss (the boss look owner's), no library API | none (#336 merged) | none | n/a yet | none yet |
 
 **Merge order.** Everything that was open in IL, ISP and Vehicles has merged (22 Dec): see "Merged since the board began".
-Row 10 is answered: TQR compiles against the library at 62c6678, jar `25dd2d24b1b0b5cf` (23 Dec; #304's own jar was never
-recorded). IC and ISP were rebuilt against the same jar with no change needed (`INTEGRATION_TESTS.md`). The owner handed reviewing, merging and pushing IL, ISP and Vehicles to Claude on 21 Dec; IC and
-TQR get requests as issues.
+11 and 12: either order; the TQR half of 11 first is tidier. **Priority** (owner, 23 Dec): finish the animation and combat
+work (rows 12 and 13) before anything that widens a shared interface.
+
+Row 10 (TQR's compile with its library commit and jar hash) is done. The current one-jar build is library `main` a4aec68,
+jar `cf24d303f6816549`, with every mod's `main` and IC #181 built against it (`INTEGRATION_TESTS.md`, 23 Dec).
+
+**Row 11 and the boss look owner: settled** (owner, 23 Dec). The boss look owner draws the Tormentor's sword. The dev
+session owns its registration, drop, combat properties and integration, and hands the look over with a note in TQR's
+`.claude/handoff/`.
+
+**Bandits and giant weapons** (dev session, 23 Dec): TQR's bandits pick up better blades, so they also pick up other mods'
+giant weapons (a troll's axe). **No library API for it yet** (owner, 23 Dec): first the dev session finds out whether the
+existing weapon eligibility rules (IC's list, TQR's own pickup rules) can leave them lying, and reports.
+
+**Merge rights: settled** (owner, 23 Dec): one integration owner, the coordinator (see "Who does what").
+
+**IL #20, ISP #11 and Vehicles #16's author** ran its own five-mod integration build before opening them, the duplicate work the owner wants to stop.
+It can't be reached by `send_message` (no session trailer), and the integration-owner rule isn't on `main` until this board
+change merges. It needs telling, through the owner.
 
 ### Unowned or unclaimed work found by the audit
 
@@ -127,7 +154,7 @@ These stay unassigned until the owner says so. No new migration starts before th
 | TQR fog onto IL | IL, TQR | the haunting sky, storm sign and corrupt sky drawn by IL's fog stack, so they stop fighting ISP's | player forms merged (done 19 Dec) |
 | Typed links | IL, IC, TQR, ISP | one contract per group of links (NPC combat, curses, reputation, regions, effects) | player forms merged (done 19 Dec) |
 | Mo' Bends notes | IL, IC | the shared part of IC's `docs/MO_BENDS.md` moves here; IC keeps the notes on its own swings | the owner's call on `claude/library-poses` |
-| Vehicles conflicts | Vehicles, IL | audit shared input, rendering, camera and movement against the other mods before anything moves | Vehicles #1 |
+| Vehicles conflicts | Vehicles, IL | audit shared input, rendering, camera and movement against the other mods. Partly done (coordinator, 23 Dec, source only): Vehicles now requires IL and uses `CrowdControl` and `ClickClaims` (the helm claims USE at the ABILITY tier); its deck sway adds to the camera's roll and pitch rather than setting them, as IC and TQR do. Not checked: rendering and movement against IC's and TQR's | Vehicles #1 (merged) |
 
 ### Merged since the board began
 
@@ -147,6 +174,7 @@ These stay unassigned until the owner says so. No new migration starts before th
 | Vehicles stages 1 to 7b: platform, rider sync, any shape, .rcst, turning, wheel, boats, airships, crashes; toolchain | Vehicles #1, #2, #6, #9, #10, #14, #3 (#4, #5 closed: on main through #6) | d96146c, bbb5fa6 (22 Dec); not run in game |
 | Vehicles: ships from the wheel, chests aboard, the spinning wheel, sway and crash settings | Vehicles #11 and #12 through #15 | 4eaf30b (22 Dec); not run in game |
 | Exponential fog, tints, the final fog colour; keyboard claims (row 12) | IL #16 | 21f4d99 (22 Dec, merged by the owner); not run in game. TQR's move onto it waits on the owner's in-game check of player forms and the fog |
+| Tab clicks keep the held item; mod fog on ladders and in doorways, faces under exponential fog, no Nether dimming. Hordes leave at dawn on Peaceful, 3D keep-away, live mobs only in caps. Ships: no break events on a refused build (fewer vandalism counts in TQR; a protection mod refusing partway still counts the blocks asked so far), saves hold a copy, oversized ships refused, loot chests, chest facing, server settings decide | IL #20, ISP #11, Vehicles #16 (author unknown) | e53432e, 20fe785, c3f95eb (23 Dec, the owner's yes; reviewed and built against one jar by the integration owner); not run in game |
 
 ## Audit of all five repositories (coordinator, 19 Dec)
 
@@ -173,4 +201,15 @@ board's say.
 3. **`claude/library-poses`: settled** (owner, 19 Dec). Kept unmerged; the dev session opens it as the next IC PR once player
    forms pass in game.
 4. **The stale branches:** about 70 in TQR and IC, kept for now. Delete them once you've looked?
-5. **The TQR session that wrote c4ee785** needs telling that player forms exists. The coordinator can't reach it.
+5. **The TQR session that wrote c4ee785: settled.** It is `session_01PAuWKQd5AyVetEQWc5NBSC`, which has since built crowd
+   control on top of player forms and kept rows on this board, so it knows.
+6. **Who merges: settled** (owner, 23 Dec). One integration owner: the coordinator, each merge with the owner's yes.
+7. **`ARCHITECTURE.md`'s mods table** still says Vehicles requires "Forge only". It now requires IL (`CrowdControl`,
+   `ClickClaims`). Only the owner edits that file.
+8. **`CrowdControl`'s internal hooks** (`tick`, `free`, `forget`, `fromServer`, `clear`) are public in `api`, so they're now
+   part of the library's promise and can't be removed during a migration. Keep them, or move them out of `api` in a
+   cleanup (owner's yes, as the API rule says)?
+9. **The old release jars.** `releases/` on IL `main` still holds the 1.0.0, 1.0.1 and 1.0.2 jars, kept on 18 Dec "for
+   builds that still name them". No mod names them now (checked 23 Dec). Delete them in a cleanup?
+10. **Messages to players in Vehicles.** Vehicles tells players short action-bar lines ("The ship (n blocks) is ready…",
+   the reason a build is refused). The no-messages rule is IC's and TQR's. Does it cover Vehicles too?
