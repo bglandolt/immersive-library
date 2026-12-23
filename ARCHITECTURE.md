@@ -51,6 +51,11 @@ entry gives its date.
 
 ## Rules between the mods
 
+- **No text to players, in every mod** (owner, 23 Dec):
+  - No chat lines, action-bar lines, titles, toasts, notices or warnings in play: not for success, refusal, errors or
+    tips. Feedback is a sound, particles, movement, or state shown in the world or on the HUD. Errors go to the log file.
+  - It was IC's and TQR's rule. It now covers Immersive Vehicles, Immersive Spawning and the library too.
+
 - **API changes** (owner, 19 Dec):
   - While a migration is under way, a public class in `api` keeps working for every mod that uses it. Change it only by
     adding to it, and raise its `VERSION` by one.
