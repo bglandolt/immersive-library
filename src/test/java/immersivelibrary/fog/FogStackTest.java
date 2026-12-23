@@ -197,6 +197,20 @@ public class FogStackTest
 	}
 
 	@Test
+	public void strongestCountsExponentialFogsForFaces()
+	{
+		FogStack s = new FogStack();
+		s.request("tqr:haunting", Fog.exponential(0x353638, 1.0F, 10));
+		ticks(s, 5);
+		FogStack.Mix m = s.mix(1.0F);
+		assertEquals(0.0F, m.thickness, 0.0F);
+		assertEquals(0.5F, m.strongest(), 1e-5F);
+		s.request("isp:horde", Fog.of(0x808080, 0.8F, 0));
+		ticks(s, 1);
+		assertEquals(0.8F, s.mix(1.0F).strongest(), 1e-5F);
+	}
+
+	@Test
 	public void plainFogsMixAsBefore()
 	{
 		FogStack s = new FogStack();
