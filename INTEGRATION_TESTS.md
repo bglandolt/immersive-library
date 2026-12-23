@@ -49,6 +49,18 @@ gives another hash: record the commit and the hash of the jar actually used.
 | TQR | #268 (9e6d01a) | built | C |
 | Vehicles | n/a | doesn't use the library | n/a |
 
+**One library jar for every mod, again** (coordinator, 23 Dec). The library at `main` 62c6678 (85 tests, 0 failed), jar
+sha256 `982b7270e8a55ab4`, then each mod's `main` and the open IC #181 built with `-PimmersiveLibraryDir` pointing at that
+one file:
+
+| Mod | Head | Result | Evidence |
+|---|---|---|---|
+| IC | `main` d0013f2 | built | C |
+| IC | #181 (92e9646) | built; 3 tests, 0 failed | C, H |
+| TQR | `main` a7f9265 | built | C |
+| ISP | `main` 0cfe295 | built; 235 tests, 0 failed | C, H |
+| Vehicles | `main` 4eaf30b | built; 146 tests, 0 failed, 1 skipped (it now requires IL) | C, H |
+
 ## In game (the owner's)
 
 Results are recorded as "not run", or as the date and what was seen.
