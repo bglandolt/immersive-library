@@ -49,6 +49,16 @@ gives another hash: record the commit and the hash of the jar actually used.
 | TQR | #268 (9e6d01a) | built | C |
 | Vehicles | n/a | doesn't use the library | n/a |
 
+**After exponential fog and keyboard claims** (IL #16; 23 Dec). The library was built once at 62c6678 (#16's code, with only the board changed since);
+its jar's sha256 starts `25dd2d24b1b0b5cf`. Every mod that uses it was built against that one file. Nothing needed a change.
+
+| Mod | Branch (head) | Result | Evidence |
+|---|---|---|---|
+| IL | `main` (62c6678) | built, its tests pass | C, H |
+| IC | `main` (d0013f2) | built; it has no tests | C |
+| ISP | `claude/stage-1-encounter-director` (0cfe295) | built; 235 tests, 0 failed | C, H |
+| TQR | `main` (a7f92657), then #341 (f22c8087) and #342 (fbc885e8), both merged since | compiled (`compileJava`) | C |
+
 ## In game (the owner's)
 
 Results are recorded as "not run", or as the date and what was seen.

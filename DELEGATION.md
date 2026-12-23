@@ -89,10 +89,11 @@ Shorthand used in the Agent column:
 
 | # | Work | Repo | Branch / PR (head) | Agent | Scope | Depends on | Blocked by | Built against IL | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| 10 | Library commit and jar hash of TQR's compile at 51f7047d | TQR | [#304](https://github.com/bglandolt/TQR/pull/304) (merged, 6c0bb2f0) | the next TQR session that compiles | report the IL commit (the jar manifest's `Git-Commit`) and the first 16 characters of the jar's sha256, so the row meets rule 6. #304 records only "real `./gradlew compileJava` exit 0" | none | nobody has reported it yet | unrecorded | C (TQR #304) |
+| - | Nothing open | | | | | | | | |
 
 **Merge order.** Everything that was open in IL, ISP and Vehicles has merged (22 Dec): see "Merged since the board began".
-10 waits on a TQR compile. The owner handed reviewing, merging and pushing IL, ISP and Vehicles to Claude on 21 Dec; IC and
+Row 10 is answered: TQR compiles against the library at 62c6678, jar `25dd2d24b1b0b5cf` (23 Dec; #304's own jar was never
+recorded). IC and ISP were rebuilt against the same jar with no change needed (`INTEGRATION_TESTS.md`). The owner handed reviewing, merging and pushing IL, ISP and Vehicles to Claude on 21 Dec; IC and
 TQR get requests as issues.
 
 ### Unowned or unclaimed work found by the audit
