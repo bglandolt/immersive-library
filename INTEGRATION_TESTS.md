@@ -4,8 +4,9 @@ The checks that cross between the mods, and what each has shown. Each mod's own 
 this file links to them. Evidence codes:
 - **S:** source read;
 - **C:** real Forge compile;
-- **H:** headless or unit tests;
-- **G:** in game.
+- **H:** unit tests;
+- **R:** automated runtime test (the game run by an agent or a script);
+- **G:** the owner's gameplay approval in game. An R never stands in for a G.
 
 Only the owner records a **G**.
 
@@ -49,27 +50,24 @@ gives another hash: record the commit and the hash of the jar actually used.
 | TQR | #268 (9e6d01a) | built | C |
 | Vehicles | n/a | doesn't use the library | n/a |
 
-**After exponential fog and keyboard claims** (IL #16; 23 Dec). The library was built once at 62c6678 (#16's code, with only the board changed since);
-its jar's sha256 starts `25dd2d24b1b0b5cf`. Every mod that uses it was built against that one file. Nothing needed a change.
+**Current: one library jar for every mod** (integration owner, 23 Dec). This replaces the two parallel tables of 23 Dec
+(against 62c6678, jars `25dd2d24b1b0b5cf` and `982b7270e8a55ab4`), which agreed.
 
-| Mod | Branch (head) | Result | Evidence |
-|---|---|---|---|
-| IL | `main` (62c6678) | built, its tests pass | C, H |
-| IC | `main` (d0013f2) | built; it has no tests | C |
-| ISP | `claude/stage-1-encounter-director` (0cfe295) | built; 235 tests, 0 failed | C, H |
-| TQR | `main` (a7f92657), then #341 (f22c8087) and #342 (fbc885e8), both merged since | compiled (`compileJava`) | C |
+The library was built once at `main` a4aec68 (85 tests, 0 failed). Its jar's sha256 starts `cf24d303f6816549`. ForgeGradle's
+shared cache of the remapped library (`deobf_dependencies/bglandolt/immersivelibrary/0.0.0-dev...`) was emptied first,
+since every build is named `0.0.0-dev` and a stale copy would go unnoticed. Each mod was then built with
+`-PimmersiveLibraryDir` pointing at that one file, and both hashes were taken after every build:
 
-**The same check, with Vehicles and IC #181** (coordinator, 23 Dec, in parallel with the one above). The library at `main` 62c6678 (85 tests, 0 failed), jar
-sha256 `982b7270e8a55ab4`, then each mod's `main` and the open IC #181 built with `-PimmersiveLibraryDir` pointing at that
-one file:
+| Mod | Head | Result | Input jar | Remapped jar it compiled against | Evidence |
+|---|---|---|---|---|---|
+| IC | `main` d0013f2 | built; no unit tests | `cf24d303f6816549` | `ab6993a63adf7e9d` | C |
+| IC | #181 (b717505) | built; 6 tests, 0 failed | `cf24d303f6816549` | `ab6993a63adf7e9d` | C, H |
+| TQR | `main` 3e16342 | built; no unit tests | `cf24d303f6816549` | `ab6993a63adf7e9d` | C |
+| ISP | `main` 0cfe295 | built; 235 tests, 0 failed | `cf24d303f6816549` | `ab6993a63adf7e9d` | C, H |
+| Vehicles | `main` 4eaf30b | built; 146 tests, 0 failed, 1 skipped | `cf24d303f6816549` | `ab6993a63adf7e9d` | C, H |
 
-| Mod | Head | Result | Evidence |
-|---|---|---|---|
-| IC | `main` d0013f2 | built | C |
-| IC | #181 (92e9646) | built; 3 tests, 0 failed | C, H |
-| TQR | `main` a7f9265 | built | C |
-| ISP | `main` 0cfe295 | built; 235 tests, 0 failed | C, H |
-| Vehicles | `main` 4eaf30b | built; 146 tests, 0 failed, 1 skipped (it now requires IL) | C, H |
+Both jars name `Git-Commit: a4aec68`. The hashes are identical across all mods. A rebuild of the library gives a new hash
+(the manifest is stamped each time), so a mod's result counts only with the hash it was built against.
 
 ## In game (the owner's)
 

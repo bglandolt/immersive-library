@@ -24,6 +24,11 @@ it, and the order it merges in.
   `claude/project-thread-q5u1du`), takes its direction from this board, and doesn't touch the library or other sessions
   (owner, 19 Dec, replacing the split recorded earlier that day). Cross-mod coordination for ISP, IL and Vehicles is the
   coordinator's.
+- **The integration owner** is the coordinator (owner's direction, 23 Dec: one integration owner; parallel development is
+  useful, parallel integration and duplicate audits are not). It alone runs the one-jar builds, keeps this board and
+  `INTEGRATION_TESTS.md`, and merges, each merge with the owner's yes. Other sessions develop, and send their rows and
+  results to it rather than editing the board or running integration builds. This replaces the line that the owner handed
+  merging IL, ISP and Vehicles to an unnamed Claude session on 21 Dec.
 - **Development agents** report their progress to the coordinator, and keep their own rows below up to date.
 - **The boss look owner** (owner, 19 Dec) is the agent working on ToroQuest's Tormentor (`session_01HBJzEvzrhNfiBj4ne8bx6W`).
   It owns all boss artwork and animation refinements in every mod: models, textures, feathers and detail, poses, and how
@@ -67,8 +72,11 @@ it, and the order it merges in.
    Evidence codes used in the ledger:
    - **S:** source read;
    - **C:** real Forge compile;
-   - **H:** headless or unit tests;
-   - **G:** in game.
+   - **H:** unit tests;
+   - **R:** automated runtime test: the game run by an agent or a script (a dedicated server, scripted or headless
+     clients). It shows the code runs as the test drives it;
+   - **G:** the owner's gameplay approval in game. It shows the owner has played it and accepts it. Only the owner
+     records a G, and an R never stands in for one (owner, 23 Dec).
 5. **A move into the library is done when all four hold:**
    - the owner has checked in game that it behaves as before;
    - the old handlers are deleted from the mods;
@@ -89,30 +97,26 @@ Shorthand used in the Agent column:
 
 | # | Work | Repo | Branch / PR (head) | Agent | Scope | Depends on | Blocked by | Built against IL | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| 11 | Giant weapons: only a player with the Titan keystone wields them | IC, TQR | IC [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) `claude/wonderful-tesla-t1jl40` (b717505); TQR `claude/tormentor-sword` (a085dcf92, from `main` d86bc20d9), local, not pushed | dev session | IC: a 'Giant Weapons' list in `bettercombat.cfg`, checked on the client and the server. TQR: `toroquest:tormentor_sword`, dropped by a slain Tormentor, drawn from the boss's own sword blocks and texture | none; the only link is the item id in IC's default list (no reflection). Either order: without the list anyone wields the sword; without the sword the entry matches nothing | the owner: who draws the sword (see the note below), and a yes to push the TQR branch | a4aec68 (`cad64a37c1c3957b`, the dev session's build) | C; the dev session reports a run on a dedicated server with two clients (recorded as its report, not G: only the owner records G). Not run: shaders, left-handed players, sound |
-| 12 | Combat polish | IC | [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) (b717505; 157 files, +11,193/-2,112) | dev session | attacks on dedicated servers, rebuilt swings, third-person poses, config; row 11's IC half rides on it | none | owner's review | 92e9646 on 62c6678 (`982b7270e8a55ab4`, coordinator); b717505 on a4aec68 (`cad64a37c1c3957b`, dev session) | C, H (3 tests) |
+| 11 | Giant weapons: only a player with the Titan keystone wields them | IC, TQR | IC: its own PR, to be split out of #181 (now on #181 at b717505); TQR `claude/tormentor-sword` (a085dcf92, from `main` d86bc20d9), local, not pushed | dev session: the IC list and rule; the sword's registration, drop, combat properties and integration. The boss look owner: the sword's artwork (owner, 23 Dec) | IC: a 'Giant Weapons' list in `bettercombat.cfg`, checked on the client and the server. TQR: `toroquest:tormentor_sword`, dropped by a slain Tormentor, with a placeholder look until the boss look owner draws it | none; the only link is the item id in IC's default list (no reflection). Either order | the IC split; the boss look owner's art (hand-off note in TQR's `.claude/handoff/`); the owner's yes to push the TQR branch | a4aec68 (`cad64a37c1c3957b`, the dev session's build) | C; R reported by the dev session (a dedicated server and two clients; what drove them to be confirmed). Not run: shaders, left-handed players, sound. No G |
+| 12 | Combat polish | IC | [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) (b717505; 157 files, +11,193/-2,112) | dev session | attacks on dedicated servers, rebuilt swings, third-person poses, config. Row 11's list leaves it (owner, 23 Dec) | none | the split of row 11; owner's review | see `INTEGRATION_TESTS.md` (23 Dec) | C, H (3 tests) |
 | 13 | The owner's animation review: TQR's human animations (talking, sitting, mannerisms, attacks) and IC's swings | TQR, IC | TQR `claude/human-animations`, local, stacked on [#336](https://github.com/bglandolt/TQR/pull/336) `claude/fighter-animations` (its own); IC to follow | dev session | animation data and swings in each mod; no boss (the boss look owner's), no library API | TQR #336 | none | n/a yet | none yet |
 
 **Merge order.** Everything that was open in IL, ISP and Vehicles has merged (22 Dec): see "Merged since the board began".
-11 and 12: either order; the TQR half of 11 first is tidier. #181 is large and now carries two pieces of work (the polish
-and row 11's list): a separate PR for the list would be easier to review.
+11 and 12: either order; the TQR half of 11 first is tidier. **Priority** (owner, 23 Dec): finish the animation and combat
+work (rows 12 and 13) before anything that widens a shared interface.
 
-Row 10 (TQR's compile with its library commit and jar hash) is done twice over, by two sessions on 23 Dec, against the same
-library commit 62c6678: TQR `main` a7f9265 by the coordinator (jar `982b7270e8a55ab4`, every mod including Vehicles) and
-TQR `main` through #342 by `session_01HBJzEu46rSMfrkw8BkWDsp` (jar `25dd2d24b1b0b5cf`). The jar hashes differ only because
-each build stamps its own; the code is the same. `INTEGRATION_TESTS.md` has both.
+Row 10 (TQR's compile with its library commit and jar hash) is done. The current one-jar build is library `main` a4aec68,
+jar `cf24d303f6816549`, with every mod's `main` and IC #181 built against it (`INTEGRATION_TESTS.md`, 23 Dec).
 
-**Row 11 and the boss look owner.** The Tormentor's sword as an item is drawn from the boss's model and texture. They're only
-read, not changed, but an item's look is boss artwork under the boss look owner's rule ("other agents hand it visual changes
-instead of building their own"). The IC half (the list in the config) doesn't touch any look.
+**Row 11 and the boss look owner: settled** (owner, 23 Dec). The boss look owner draws the Tormentor's sword. The dev
+session owns its registration, drop, combat properties and integration, and hands the look over with a note in TQR's
+`.claude/handoff/`.
 
-**A new typed link, not started** (dev session, 23 Dec): TQR's bandits pick up better blades, so they also pick up other
-mods' giant weapons (a troll's axe). Leaving those lying needs TQR to ask IC whether an item is a giant weapon: a typed
-contract in the library. Today only TQR's own sword is left out. It joins the "Typed links" row.
+**Bandits and giant weapons** (dev session, 23 Dec): TQR's bandits pick up better blades, so they also pick up other mods'
+giant weapons (a troll's axe). **No library API for it yet** (owner, 23 Dec): first the dev session finds out whether the
+existing weapon eligibility rules (IC's list, TQR's own pickup rules) can leave them lying, and reports.
 
-**Merge rights.** "Who does what" says only the owner merges; this paragraph used to say "the owner handed reviewing,
-merging and pushing IL, ISP and Vehicles to Claude on 21 Dec; IC and TQR get requests as issues", without naming the
-session. Question 6 asks the owner which holds.
+**Merge rights: settled** (owner, 23 Dec): one integration owner, the coordinator (see "Who does what").
 
 ### Unowned or unclaimed work found by the audit
 
@@ -193,10 +197,11 @@ board's say.
 4. **The stale branches:** about 70 in TQR and IC, kept for now. Delete them once you've looked?
 5. **The TQR session that wrote c4ee785: settled.** It is `session_01PAuWKQd5AyVetEQWc5NBSC`, which has since built crowd
    control on top of player forms and kept rows on this board, so it knows.
-6. **Who merges.** Only the owner (as "Who does what" says), or a named Claude session for IL, ISP and Vehicles since 21 Dec?
-   If it's a session, which one?
+6. **Who merges: settled** (owner, 23 Dec). One integration owner: the coordinator, each merge with the owner's yes.
 7. **`ARCHITECTURE.md`'s mods table** still says Vehicles requires "Forge only". It now requires IL (`CrowdControl`,
    `ClickClaims`). Only the owner edits that file.
 8. **`CrowdControl`'s internal hooks** (`tick`, `free`, `forget`, `fromServer`, `clear`) are public in `api`, so they're now
    part of the library's promise and can't be removed during a migration. Keep them, or move them out of `api` in a
    cleanup (owner's yes, as the API rule says)?
+9. **The old release jars.** `releases/` on IL `main` still holds the 1.0.0, 1.0.1 and 1.0.2 jars, kept on 18 Dec "for
+   builds that still name them". No mod names them now (checked 23 Dec). Delete them in a cleanup?
