@@ -51,11 +51,12 @@ entry gives its date.
 
 ## Rules between the mods
 
-- **No status text, in every mod** (owner, 23 Dec):
-  - No chat or action-bar lines that tell the player what just happened: done, refused, progress, errors, tips. Show it
-    with a sound, particles, movement or state in the world or on the HUD, or leave it out. Errors go to the log file.
-  - This is about status text only. Text that is the content stays: Immersive Combat's talent descriptions, item names,
-    menus. Each mod's own rules on other text still apply.
+- **No unnecessary text, in every mod** (owner, 23 Dec):
+  - Agents don't add text the game doesn't need. No narration of what the player feels or what is happening to them (no
+    "your blood runs hot and a curse runs through you"), no flavour lines, and no status lines for what the game can show
+    with a sound, particles, movement or the state of the world. If it can't be shown, leave it out. Errors go to the log.
+  - Text that does a job stays: guards', bandits' and other people's dialogue, notices, quest text, Immersive Combat's
+    talent descriptions, item names and menus. Each mod's own rules on that text still apply.
 
 - **API changes** (owner, 19 Dec):
   - While a migration is under way, a public class in `api` keeps working for every mod that uses it. Change it only by
