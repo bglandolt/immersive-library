@@ -8,6 +8,8 @@ import java.util.List;
 
 import immersivelibrary.ImmersiveLibrary;
 import immersivelibrary.LibraryConfig;
+import org.lwjgl.input.Mouse;
+
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.gui.inventory.GuiInventory;
@@ -54,6 +56,8 @@ public final class InventoryTabs
 	private static final List<InventoryTab> TABS = new ArrayList<>();
 	/** The tabs' buttons in the inventory open now, empty when none is. */
 	private static final List<TabButton> BUTTONS = new ArrayList<>();
+	/** True between a press taken on a tab and its release, so the release doesn't reach the inventory either. */
+	private static boolean swallowRelease;
 
 	private InventoryTabs()
 	{
@@ -136,6 +140,47 @@ public final class InventoryTabs
 		}
 	}
 
+	/**
+	 * A press on a tab is taken before the inventory sees it, and so is its release. The tabs sit outside the inventory, and to vanilla a
+	 * click out there with an item on the cursor is a throw: the stack would drop at the player's feet on the release, even when the tab
+	 * itself (the advancements, a quest log) stays shut to keep that item safe.
+	 */
+	@SubscribeEvent
+	public static void onMouse(GuiScreenEvent.MouseInputEvent.Pre event)
+	{
+		if ( !(event.getGui() instanceof GuiInventory) || Mouse.getEventButton() < 0 ) return;
+		if ( !Mouse.getEventButtonState() )
+		{
+			/* The release of a press taken here, wherever the mouse has moved since. */
+			if ( swallowRelease )
+			{
+				swallowRelease = false;
+				event.setCanceled(true);
+			}
+			return;
+		}
+		/* A new press: a release taken by an earlier tab press can't still be owed (that release may have gone to the screen it opened). */
+		swallowRelease = false;
+		Minecraft mc = Minecraft.getMinecraft();
+		GuiInventory gui = (GuiInventory) event.getGui();
+		int mouseX = Mouse.getEventX() * gui.width / mc.displayWidth;
+		int mouseY = gui.height - Mouse.getEventY() * gui.height / mc.displayHeight - 1;
+		for (TabButton button : BUTTONS)
+		{
+			if ( !button.mousePressed(mc, mouseX, mouseY) ) continue;
+			event.setCanceled(true);
+			swallowRelease = true;
+			/* Only the left button opens a tab, as with any button; another button on a tab does nothing. */
+			if ( Mouse.getEventButton() == 0 )
+			{
+				button.playPressSound(mc.getSoundHandler());
+				button.tab.click(mc);
+			}
+			return;
+		}
+	}
+
+	/** Left for any other route to a tab's press; the mouse goes through {@link #onMouse}. */
 	@SubscribeEvent
 	public static void onClick(GuiScreenEvent.ActionPerformedEvent.Pre event)
 	{
