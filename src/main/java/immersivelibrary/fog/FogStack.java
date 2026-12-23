@@ -75,6 +75,20 @@ public final class FogStack
 			this.exponentialThickest = exponentialThickest;
 		}
 
+		/**
+		 * How thick the fog is at all, 0-1: the linear fogs' thickness, or an exponential fog's place on its ramp, whichever is more. Fog
+		 * faces fade with this, so they show under an exponential fog too ({@link #thickness} leaves those out).
+		 */
+		public float strongest()
+		{
+			float most = this.thickness;
+			for (float r : this.exponentialRamps)
+			{
+				most = Math.max(most, r);
+			}
+			return most;
+		}
+
 		/** True when an exponential fog shows at all. */
 		public boolean hasExponential()
 		{

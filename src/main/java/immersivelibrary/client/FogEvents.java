@@ -10,7 +10,6 @@ import immersivelibrary.api.Fog;
 import immersivelibrary.api.FogApi;
 import immersivelibrary.fog.FogMath;
 import immersivelibrary.fog.FogStack;
-import net.minecraft.block.material.Material;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.EntityRenderer;
 import net.minecraft.client.renderer.GlStateManager;
@@ -114,7 +113,9 @@ public final class FogEvents
 		float partial = (float) event.getRenderPartialTicks();
 		if (mix.colourAmount > 0.0F)
 		{
-			float light = FogMath.light(Minecraft.getMinecraft().world.getSunBrightness(partial), mix.nightShare);
+			/* A world with no sky (the Nether) has no day and night; its sun brightness is stuck at midnight, so its fog isn't dimmed. */
+			net.minecraft.client.multiplayer.WorldClient world = Minecraft.getMinecraft().world;
+			float light = world.provider.hasSkyLight() ? FogMath.light(world.getSunBrightness(partial), mix.nightShare) : 1.0F;
 			event.setRed(FogMath.channel(event.getRed(), mix.red, light, mix.colourAmount));
 			event.setGreen(FogMath.channel(event.getGreen(), mix.green, light, mix.colourAmount));
 			event.setBlue(FogMath.channel(event.getBlue(), mix.blue, light, mix.colourAmount));
@@ -297,14 +298,15 @@ public final class FogEvents
 		return fogRed != null && fogGreen != null && fogBlue != null;
 	}
 
-	/** The mixed fog, or null when it is off, nothing shows, or the camera is not in open air or is blind. */
+	/** The mixed fog, or null when it is off, nothing shows, or the camera is under water, in lava, or blind. */
 	private static FogStack.Mix mixFor(EntityViewRenderEvent event, float partial)
 	{
 		if (!LibraryConfig.FOG.enabled || FogApi.clientStack().isEmpty() || Minecraft.getMinecraft().world == null)
 		{
 			return null;
 		}
-		if (event.getState() == null || event.getState().getMaterial() != Material.AIR)
+		/* Vanilla draws its own fog under water and in lava and leaves it alone everywhere else, a ladder, vines or a doorway included. */
+		if (event.getState() == null || event.getState().getMaterial().isLiquid())
 		{
 			return null;
 		}
