@@ -89,20 +89,29 @@ Shorthand used in the Agent column:
 
 | # | Work | Repo | Branch / PR (head) | Agent | Scope | Depends on | Blocked by | Built against IL | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| 11 | Giant weapons: only a player with the Titan keystone wields them | IC, TQR | IC [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) `claude/wonderful-tesla-t1jl40` (92e9646); TQR `claude/tormentor-sword`, local, not pushed | dev session | IC: a 'Giant Weapons' list in `bettercombat.cfg`, checked on the client and the server. TQR: the Tormentor's sword as a dropped item, drawn from the boss's own sword blocks and texture | none; the link is the item id in IC's default list | the boss look owner's say on the sword's look (see the note below); the owner's yes to push the TQR branch | 62c6678 (`982b7270e8a55ab4`), #181 only | IC #181: C, H (3 tests). TQR half: S |
-| 12 | Combat polish | IC | [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) (92e9646) | dev session | attacks on dedicated servers, rebuilt swings, third-person poses, config; row 11's IC half rides on it | none | owner's review | 62c6678 (`982b7270e8a55ab4`) | C, H (3 tests) |
+| 11 | Giant weapons: only a player with the Titan keystone wields them | IC, TQR | IC [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) `claude/wonderful-tesla-t1jl40` (b717505); TQR `claude/tormentor-sword` (a085dcf92, from `main` d86bc20d9), local, not pushed | dev session | IC: a 'Giant Weapons' list in `bettercombat.cfg`, checked on the client and the server. TQR: `toroquest:tormentor_sword`, dropped by a slain Tormentor, drawn from the boss's own sword blocks and texture | none; the only link is the item id in IC's default list (no reflection). Either order: without the list anyone wields the sword; without the sword the entry matches nothing | the owner: who draws the sword (see the note below), and a yes to push the TQR branch | a4aec68 (`cad64a37c1c3957b`, the dev session's build) | C; the dev session reports a run on a dedicated server with two clients (recorded as its report, not G: only the owner records G). Not run: shaders, left-handed players, sound |
+| 12 | Combat polish | IC | [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) (b717505; 157 files, +11,193/-2,112) | dev session | attacks on dedicated servers, rebuilt swings, third-person poses, config; row 11's IC half rides on it | none | owner's review | 92e9646 on 62c6678 (`982b7270e8a55ab4`, coordinator); b717505 on a4aec68 (`cad64a37c1c3957b`, dev session) | C, H (3 tests) |
 
 **Merge order.** Everything that was open in IL, ISP and Vehicles has merged (22 Dec): see "Merged since the board began".
-11 and 12: either order; the TQR half of 11 first is tidier. Row 10 (TQR's compile with its library commit and jar hash) is
-done: TQR `main` a7f9265 builds against IL 62c6678, jar `982b7270e8a55ab4` (coordinator, 23 Dec, `INTEGRATION_TESTS.md`).
+11 and 12: either order; the TQR half of 11 first is tidier. #181 is large and now carries two pieces of work (the polish
+and row 11's list): a separate PR for the list would be easier to review.
+
+Row 10 (TQR's compile with its library commit and jar hash) is done twice over, by two sessions on 23 Dec, against the same
+library commit 62c6678: TQR `main` a7f9265 by the coordinator (jar `982b7270e8a55ab4`, every mod including Vehicles) and
+TQR `main` through #342 by `session_01HBJzEu46rSMfrkw8BkWDsp` (jar `25dd2d24b1b0b5cf`). The jar hashes differ only because
+each build stamps its own; the code is the same. `INTEGRATION_TESTS.md` has both.
 
 **Row 11 and the boss look owner.** The Tormentor's sword as an item is drawn from the boss's model and texture. They're only
 read, not changed, but an item's look is boss artwork under the boss look owner's rule ("other agents hand it visual changes
-instead of building their own"). The IC half (the list in the config) doesn't touch any look and can go ahead.
+instead of building their own"). The IC half (the list in the config) doesn't touch any look.
 
-**Merge rights.** "Who does what" says only the owner merges, and this paragraph used to say the owner handed reviewing,
-merging and pushing IL, ISP and Vehicles to Claude on 21 Dec, without naming the session. Question 6 asks the owner which
-holds.
+**A new typed link, not started** (dev session, 23 Dec): TQR's bandits pick up better blades, so they also pick up other
+mods' giant weapons (a troll's axe). Leaving those lying needs TQR to ask IC whether an item is a giant weapon: a typed
+contract in the library. Today only TQR's own sword is left out. It joins the "Typed links" row.
+
+**Merge rights.** "Who does what" says only the owner merges; this paragraph used to say "the owner handed reviewing,
+merging and pushing IL, ISP and Vehicles to Claude on 21 Dec; IC and TQR get requests as issues", without naming the
+session. Question 6 asks the owner which holds.
 
 ### Unowned or unclaimed work found by the audit
 
