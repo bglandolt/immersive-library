@@ -101,7 +101,6 @@ Shorthand used in the Agent column:
 | 11 | Giant weapons: only a player with the Titan keystone wields them | IC, TQR | IC: its own PR, to be split out of #181 (now on #181 at b717505); TQR `claude/tormentor-sword` (a085dcf92, from `main` d86bc20d9), local, not pushed | dev session: the IC list and rule; the sword's registration, drop, combat properties and integration. The boss look owner: the sword's artwork (owner, 23 Dec) | IC: a 'Giant Weapons' list in `bettercombat.cfg`, checked on the client and the server. TQR: `toroquest:tormentor_sword`, dropped by a slain Tormentor, with a placeholder look until the boss look owner draws it (asked of the dev session, 23 Dec; not yet confirmed) | none; the only link is the item id in IC's default list (no reflection). Either order | the IC split; the boss look owner's art (hand-off note in TQR's `.claude/handoff/`); the owner's yes to push the TQR branch | IC #181 b717505: a4aec68, `cf24d303f6816549` (integration owner); the TQR branch: a4aec68, `cad64a37c1c3957b` (dev session) | C; R reported by the dev session (a dedicated server and two clients; what drove them to be confirmed). Not run: shaders, left-handed players, sound. No G |
 | 12 | Combat polish | IC | [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) (b717505; 157 files, +11,193/-2,112) | dev session | attacks on dedicated servers, rebuilt swings, third-person poses, config. Row 11's list leaves it (owner, 23 Dec) | none | the split of row 11; owner's review | b717505: a4aec68, `cf24d303f6816549` (`INTEGRATION_TESTS.md`, 23 Dec) | C, H (6 tests, 0 failed) |
 | 13 | The owner's animation review: TQR's human animations (talking, sitting, mannerisms, attacks) and IC's swings | TQR, IC | TQR `claude/human-animations`, local, on top of [#336](https://github.com/bglandolt/TQR/pull/336) (merged 23 Dec); IC to follow | dev session | animation data and swings in each mod; no boss (the boss look owner's), no library API | none (#336 merged) | none | n/a yet | none yet |
-| 14 | Tab clicks keep the held item; mod fog on ladders and in doorways, faces under exponential fog, no Nether dimming. Hordes leave at dawn on Peaceful, 3D keep-away. Ships: no break events on a refused build, loot chests, chest facing | IL, ISP, Vehicles | IL [#20](https://github.com/bglandolt/immersive-library/pull/20) (3ad09ac), ISP [#11](https://github.com/bglandolt/immersive-spawning/pull/11) (000c435), Vehicles [#16](https://github.com/bglandolt/immersive-vehicles/pull/16) (f6b8ce6), all `claude/project-thread-ckcf7c` | unknown: no session trailer; not claimed here before it was opened | IL: client and fog internals only, no `api` change, no `VERSION` bump (checked). ISP and Vehicles: fixes inside each mod | none; any order (ISP #11 and Vehicles #16 don't need IL #20) | owner's yes | 3ad09ac (`55af84f90f5cbf9b`, integration owner) | C, H (IL 86, ISP 235, Vehicles 147 with 1 skipped); its author reports a dedicated-server start (R). No G |
 
 **Merge order.** Everything that was open in IL, ISP and Vehicles has merged (22 Dec): see "Merged since the board began".
 11 and 12: either order; the TQR half of 11 first is tidier. **Priority** (owner, 23 Dec): finish the animation and combat
@@ -120,7 +119,7 @@ existing weapon eligibility rules (IC's list, TQR's own pickup rules) can leave 
 
 **Merge rights: settled** (owner, 23 Dec): one integration owner, the coordinator (see "Who does what").
 
-**Row 14's author** ran its own five-mod integration build before opening it, the duplicate work the owner wants to stop.
+**IL #20, ISP #11 and Vehicles #16's author** ran its own five-mod integration build before opening them, the duplicate work the owner wants to stop.
 It can't be reached by `send_message` (no session trailer), and the integration-owner rule isn't on `main` until this board
 change merges. It needs telling, through the owner.
 
@@ -175,6 +174,7 @@ These stay unassigned until the owner says so. No new migration starts before th
 | Vehicles stages 1 to 7b: platform, rider sync, any shape, .rcst, turning, wheel, boats, airships, crashes; toolchain | Vehicles #1, #2, #6, #9, #10, #14, #3 (#4, #5 closed: on main through #6) | d96146c, bbb5fa6 (22 Dec); not run in game |
 | Vehicles: ships from the wheel, chests aboard, the spinning wheel, sway and crash settings | Vehicles #11 and #12 through #15 | 4eaf30b (22 Dec); not run in game |
 | Exponential fog, tints, the final fog colour; keyboard claims (row 12) | IL #16 | 21f4d99 (22 Dec, merged by the owner); not run in game. TQR's move onto it waits on the owner's in-game check of player forms and the fog |
+| Tab clicks keep the held item; mod fog on ladders and in doorways, faces under exponential fog, no Nether dimming. Hordes leave at dawn on Peaceful, 3D keep-away, live mobs only in caps. Ships: no break events on a refused build (fewer vandalism counts in TQR; a protection mod refusing partway still counts the blocks asked so far), saves hold a copy, oversized ships refused, loot chests, chest facing, server settings decide | IL #20, ISP #11, Vehicles #16 (author unknown) | e53432e, 20fe785, c3f95eb (23 Dec, the owner's yes; reviewed and built against one jar by the integration owner); not run in game |
 
 ## Audit of all five repositories (coordinator, 19 Dec)
 
@@ -211,3 +211,5 @@ board's say.
    cleanup (owner's yes, as the API rule says)?
 9. **The old release jars.** `releases/` on IL `main` still holds the 1.0.0, 1.0.1 and 1.0.2 jars, kept on 18 Dec "for
    builds that still name them". No mod names them now (checked 23 Dec). Delete them in a cleanup?
+10. **Messages to players in Vehicles.** Vehicles tells players short action-bar lines ("The ship (n blocks) is ready…",
+   the reason a build is refused). The no-messages rule is IC's and TQR's. Does it cover Vehicles too?

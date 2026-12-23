@@ -69,7 +69,7 @@ since every build is named `0.0.0-dev` and a stale copy would go unnoticed. Each
 Both jars name `Git-Commit: a4aec68`. The hashes are identical across all mods. A rebuild of the library gives a new hash
 (the manifest is stamped each time), so a mod's result counts only with the hash it was built against.
 
-**Open: row 14** (IL #20, ISP #11, Vehicles #16; integration owner, 23 Dec). The library built once at IL #20's head 3ad09ac
+**Merged 23 Dec: IL #20, ISP #11, Vehicles #16** (integration owner). Built before merging, each PR containing its base's tip. The library built once at IL #20's head 3ad09ac
 (86 tests, 0 failed), jar `55af84f90f5cbf9b`; the remapped-library cache emptied first. Every build used that one file, and the
 remapped copy hashed `1cd63d61a345a47e` after each:
 
@@ -78,7 +78,7 @@ remapped copy hashed `1cd63d61a345a47e` after each:
 | IC | `main` d0013f2; #181 (b717505) | both built; #181 6 tests, 0 failed | C, H |
 | TQR | `main` 41a2e46 | built; no unit tests | C |
 | ISP | #11 (000c435) | built; 235 tests, 0 failed | C, H |
-| Vehicles | #16 (f6b8ce6) | built; 147 tests, 0 failed, 1 skipped | C, H |
+| Vehicles | #16 (f6b8ce6, then ca35a10 once a commit was added) | both built; 147 tests, 0 failed, 1 skipped; hashes unchanged | C, H |
 
 ## In game (the owner's)
 
