@@ -54,7 +54,7 @@ public final class FogFaceEvents
 			return 0.0F;
 		}
 		FogStack.Mix mix = stack.mix(1.0F);
-		return mix == null ? 0.0F : mix.thickness;
+		return mix == null ? 0.0F : mix.strongest();
 	}
 
 	public static boolean spawn(FogFace face, double[] at)
