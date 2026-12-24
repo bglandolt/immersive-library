@@ -104,6 +104,7 @@ Shorthand used in the Agent column:
 | 13a | More TQR content, claimed (owner, 24 Dec) | TQR | `claude/human-animations` unless a row says | dev session | ale in clay mugs (in work); the condemned led on a lead to the pyre, captured fugitives at the stake or in a hanging cage with crows, the pillory pose; a doomsayer at the well; deserters; crow-covered corpses; tavern brawls; wounded guards in church beds, clerics; prisoner transports, guards keeping their home province; kidnappings expanded; guards who investigate | none | kidnappings: two other sessions changed `BanditCaptives.java` this week (TQR #346, #352), so merge `main` in often | n/a yet | none yet |
 | 13b | Horse, donkey and mule carts: open cart, canvas wagon; seats, cargo, lanterns (owner, 24 Dec) | Vehicles, TQR | none: not started | dev session, plan first | the cart itself in Vehicles; TQR drives it | a link between TQR and Vehicles: a new typed contract in IL under the rules between the mods (no lookups by name). That widens a shared interface: the owner decides when, once the plan is in | the plan and claim; the owner's decision on the link | n/a | none |
 | 15 | Unnecessary text out of Vehicles | Vehicles | none yet | dev session, after rows 12 and 13 (owner, 23 Dec: "obliterate those messages") | `VehicleBuilder.tell`, the one place: "The ship (n blocks) is ready…", every refusal reason, "Put back as blocks.", "Turning square…". Each becomes a sound, particles or the wheel's own movement; refusals log to the file | none | rows 12 and 13 first | n/a | none |
+| 17 | Bandits can't use giant weapons (owner, 24 Dec) | TQR | none yet | dev session (it found the code) | `EntityBandit.updateEquipmentIfNeeded` skips any item on a TQR config list, defaulting to IC's giant weapons (Mowzie's Axe of a Thousand Metals, Ice and Fire's troll weapons, the Tormentor's sword). No link to IC and no library change. It repeats IC's default list on purpose: a typed contract could join the two later, when the owner widens shared interfaces | none | the dev session's queue | n/a | none |
 
 **Merge order.** Everything that was open in IL, ISP and Vehicles has merged (22 Dec): see "Merged since the board began".
 11 and 12: either order; the TQR half of 11 first is tidier. **Priority** (owner, 23 Dec): finish the animation and combat
@@ -121,7 +122,8 @@ session owns its registration, drop, combat properties and integration, and hand
 giant weapons (a troll's axe). **No library API for it yet** (owner, 23 Dec). **The existing rules can't** (dev session, 24
 Dec): `EntityBandit.updateEquipmentIfNeeded` takes any sword or axe that hits harder than the bandit's blade, and its
 exceptions are all about the bandit, none about the item; IC's list is for players only. Only TQR's own sword is left out
-(on the local `claude/tormentor-sword`). Question 13 asks the owner what next.
+(on the local `claude/tormentor-sword`). **Decided** (owner, 24 Dec): bandits can't use giant weapons. Done in TQR alone,
+with no library change: TQR keeps its own list of items bandits leave lying (row 17).
 
 **The Sandworm's staged attack** (row 13) is about how a boss's attack reads, which the board gives the boss look owner. That
 owner has reworked the Sandworm this week (TQR #322, #324, #334, #339, #340). The owner asked the dev session for it; the
@@ -223,6 +225,4 @@ board's say.
    builds that still name them". No mod names them now (checked 23 Dec). Delete them in a cleanup?
 10. **Messages to players in Vehicles: settled** (owner, 23 Dec). No unnecessary text in any mod (`ARCHITECTURE.md`).
    Row 15 takes Vehicles' status lines out.
-13. **Bandits and giant weapons, next step.** Either TQR keeps its own list of items bandits leave lying (no link to IC, no
-   library change; it would repeat IC's default list), or a typed contract in IL lets TQR ask IC (widens a shared interface).
-   The first fits "no library API yet".
+13. **Bandits and giant weapons: settled** (owner, 24 Dec). Bandits can't use giant weapons: row 17, in TQR alone.
