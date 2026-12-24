@@ -10,8 +10,7 @@ it, and the order it merges in.
 
 ## Who does what
 
-- **The owner** makes every design and gameplay decision, and approves every merge. The integration owner carries the merge
-  out once the owner says yes.
+- **The owner** makes every design and gameplay decision.
 - **The coordinator** is a dedicated session. It manages the work and does none of the development itself. It:
   - owns this board and `INTEGRATION_TESTS.md`, and proposes changes to `ARCHITECTURE.md`;
   - assigns cross-mod work, and stops two agents from building the same thing;
@@ -25,11 +24,13 @@ it, and the order it merges in.
   `claude/project-thread-q5u1du`), takes its direction from this board, and doesn't touch the library or other sessions
   (owner, 19 Dec, replacing the split recorded earlier that day). Cross-mod coordination for ISP, IL and Vehicles is the
   coordinator's.
-- **The integration owner** is the coordinator (owner's direction, 23 Dec: one integration owner; parallel development is
-  useful, parallel integration and duplicate audits are not). It alone runs the one-jar builds, keeps this board and
-  `INTEGRATION_TESTS.md`, and merges, each merge with the owner's yes. Other sessions develop, and send their rows and
-  results to it rather than editing the board or running integration builds. This replaces the line that the owner handed
-  merging IL, ISP and Vehicles to an unnamed Claude session on 21 Dec.
+- **The integration owner for IL, ISP and Vehicles** is the Duet main channel: the owner's main project chat ("Project
+  coordinator"), `session_018HAREhy2HoBMxL7MsXW9Lj` on 24 Dec (its id changes when the chat restarts). It reviews, builds,
+  merges and pushes those three repositories (owner, 24 Dec). One integration owner: parallel development is useful,
+  parallel integration and duplicate audits are not (owner, 23 Dec).
+- **The coordinator** keeps this board and the one-jar records in `INTEGRATION_TESTS.md`, and sends IC and TQR requests to
+  their agents. It doesn't merge in IL, ISP or Vehicles (owner, 24 Dec). Other sessions develop, and send their rows and
+  results to the coordinator rather than editing the board.
 - **Development agents** report their progress to the coordinator, and keep their own rows below up to date.
 - **The boss look owner** (owner, 19 Dec) is the agent working on ToroQuest's Tormentor (`session_01HBJzEvzrhNfiBj4ne8bx6W`).
   It owns all boss artwork and animation refinements in every mod: models, textures, feathers and detail, poses, and how
@@ -103,7 +104,7 @@ Shorthand used in the Agent column:
 | 13 | The owner's animation review and the content asked for with it (owner, 23–24 Dec): talking, sitting, mannerisms, attacks; cheers and downing an ale, dealings, the inn, fighters at rest, fear and grief, work; weapons sheathed (one-handed at the waist, two-handed on the back); riders' seat; the witch's pyre; the Sandworm's village attack staged where the player sees it (`beast/WormScene`) | TQR (IC's swings to follow) | TQR `claude/human-animations` (9e469bfc8, TQR `main` 2dd8c56df merged in), pushed, no PR yet | dev session | animation data and scenes in TQR; no library API | none | its PR; the Sandworm staging against the boss look owner (see the note below) | IL d0872eb (`576bc61c9787b377`, dev session's build; library code as 3ad09ac) | C; S: integrity, server side, interface names, bends_compile, dialogue checks all clean. R (24 Dec): dedicated server, two scripted clients: fights on foot and mounted, riders, capes and weapons on the back, boats, farmers, the smith, the inn, the witch's burning, the Sandworm's staged attack. Not run: sounds heard, OptiFine, hills, two players at one event. No G |
 | 13a | More TQR content, claimed (owner, 24 Dec) | TQR | `claude/human-animations` unless a row says | dev session | ale in clay mugs (in work); the condemned led on a lead to the pyre, captured fugitives at the stake or in a hanging cage with crows, the pillory pose; a doomsayer at the well; deserters; crow-covered corpses; tavern brawls; wounded guards in church beds, clerics; prisoner transports, guards keeping their home province; kidnappings expanded; guards who investigate | none | kidnappings: two other sessions changed `BanditCaptives.java` this week (TQR #346, #352), so merge `main` in often | n/a yet | none yet |
 | 13b | Horse, donkey and mule carts: open cart, canvas wagon; seats, cargo, lanterns (owner, 24 Dec) | Vehicles, TQR | none: not started | dev session, plan first | the cart itself in Vehicles; TQR drives it | a link between TQR and Vehicles: a new typed contract in IL under the rules between the mods (no lookups by name). That widens a shared interface: the owner decides when, once the plan is in | the plan and claim; the owner's decision on the link | n/a | none |
-| 15 | Unnecessary text out of Vehicles | Vehicles | none yet | open: any agent that claims it with the coordinator first. Queued for the dev session after rows 12 and 13 if nobody else does (owner, 23 Dec: "obliterate those messages") | `VehicleBuilder.tell`, the one place: "The ship (n blocks) is ready…", every refusal reason, "Put back as blocks.", "Turning square…". Each becomes a sound, particles or the wheel's own movement; refusals log to the file | none | rows 12 and 13 first | n/a | none |
+| 15 | Unnecessary text out of Vehicles | Vehicles | `claude/project-thread-fpdbl4` (4e32e2f, "Wheel uses answer with a sound, not a status line"), pushed, not on `main` yet | the Duet main channel (owner, 24 Dec) | every ship line from the wheel is now a click or a low note; refusals go to the log; `/ivdeck` replies stay | none | its merge (the Duet main channel's) | not recorded yet | built, per the Duet main channel; not checked here |
 | 17 | Bandits can't use giant weapons (owner, 24 Dec) | TQR | none yet | open: any agent that claims it with the coordinator first (the dev session found the code) | `EntityBandit.updateEquipmentIfNeeded` skips any item on a TQR config list, defaulting to IC's giant weapons (Mowzie's Axe of a Thousand Metals, Ice and Fire's troll weapons, the Tormentor's sword). No link to IC and no library change. It repeats IC's default list on purpose: a typed contract could join the two later, when the owner widens shared interfaces | none | a claim; `EntityBandit.java` is a hotspot (see the note below) | n/a | none |
 
 **Merge order.** Everything that was open in IL, ISP and Vehicles has merged (22 Dec): see "Merged since the board began".
@@ -134,7 +135,7 @@ first, keep the change small, and open the PR soon.
 owner has reworked the Sandworm this week (TQR #322, #324, #334, #339, #340). The owner asked the dev session for it; the
 boss look owner should see it before it merges.
 
-**Merge rights: settled** (owner, 23 Dec): one integration owner, the coordinator (see "Who does what").
+**Merge rights: settled** (owner, 24 Dec): the Duet main channel merges in IL, ISP and Vehicles (see "Who does what").
 
 **IL #20, ISP #11 and Vehicles #16's author** ran its own five-mod integration build before opening them, the duplicate work the owner wants to stop.
 It can't be reached by `send_message` (no session trailer), and the integration-owner rule isn't on `main` until this board
@@ -220,7 +221,7 @@ board's say.
 4. **The stale branches:** about 70 in TQR and IC, kept for now. Delete them once you've looked?
 5. **The TQR session that wrote c4ee785: settled.** It is `session_01PAuWKQd5AyVetEQWc5NBSC`, which has since built crowd
    control on top of player forms and kept rows on this board, so it knows.
-6. **Who merges: settled** (owner, 23 Dec). One integration owner: the coordinator, each merge with the owner's yes.
+6. **Who merges: settled** (owner, 24 Dec). The Duet main channel, for IL, ISP and Vehicles.
 7. **`ARCHITECTURE.md`'s mods table** still says Vehicles requires "Forge only". It now requires IL (`CrowdControl`,
    `ClickClaims`). Only the owner edits that file.
 8. **`CrowdControl`'s internal hooks** (`tick`, `free`, `forget`, `fromServer`, `clear`) are public in `api`, so they're now
