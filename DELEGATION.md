@@ -10,8 +10,7 @@ it, and the order it merges in.
 
 ## Who does what
 
-- **The owner** makes every design and gameplay decision, and approves every merge. The integration owner carries the merge
-  out once the owner says yes.
+- **The owner** makes every design and gameplay decision.
 - **The coordinator** is a dedicated session. It manages the work and does none of the development itself. It:
   - owns this board and `INTEGRATION_TESTS.md`, and proposes changes to `ARCHITECTURE.md`;
   - assigns cross-mod work, and stops two agents from building the same thing;
@@ -25,11 +24,13 @@ it, and the order it merges in.
   `claude/project-thread-q5u1du`), takes its direction from this board, and doesn't touch the library or other sessions
   (owner, 19 Dec, replacing the split recorded earlier that day). Cross-mod coordination for ISP, IL and Vehicles is the
   coordinator's.
-- **The integration owner** is the coordinator (owner's direction, 23 Dec: one integration owner; parallel development is
-  useful, parallel integration and duplicate audits are not). It alone runs the one-jar builds, keeps this board and
-  `INTEGRATION_TESTS.md`, and merges, each merge with the owner's yes. Other sessions develop, and send their rows and
-  results to it rather than editing the board or running integration builds. This replaces the line that the owner handed
-  merging IL, ISP and Vehicles to an unnamed Claude session on 21 Dec.
+- **The integration owner for IL, ISP and Vehicles** is the Duet main channel: the owner's main project chat ("Project
+  coordinator"), `session_018HAREhy2HoBMxL7MsXW9Lj` on 24 Dec (its id changes when the chat restarts). It reviews, builds,
+  merges and pushes those three repositories (owner, 24 Dec). One integration owner: parallel development is useful,
+  parallel integration and duplicate audits are not (owner, 23 Dec).
+- **The coordinator** keeps this board and the one-jar records in `INTEGRATION_TESTS.md`, and sends IC and TQR requests to
+  their agents. It doesn't merge in IL, ISP or Vehicles (owner, 24 Dec). Other sessions develop, and send their rows and
+  results to the coordinator rather than editing the board.
 - **Development agents** report their progress to the coordinator, and keep their own rows below up to date.
 - **The boss look owner** (owner, 19 Dec) is the agent working on ToroQuest's Tormentor (`session_01HBJzEvzrhNfiBj4ne8bx6W`).
   It owns all boss artwork and animation refinements in every mod: models, textures, feathers and detail, poses, and how
@@ -98,10 +99,13 @@ Shorthand used in the Agent column:
 
 | # | Work | Repo | Branch / PR (head) | Agent | Scope | Depends on | Blocked by | Built against IL | Evidence |
 |---|---|---|---|---|---|---|---|---|---|
-| 11 | Giant weapons: only a player with the Titan keystone wields them | IC, TQR | IC: its own PR, to be split out of #181 (now on #181 at b717505); TQR `claude/tormentor-sword` (a085dcf92, from `main` d86bc20d9), local, not pushed | dev session: the IC list and rule; the sword's registration, drop, combat properties and integration. The boss look owner: the sword's artwork (owner, 23 Dec) | IC: a 'Giant Weapons' list in `bettercombat.cfg`, checked on the client and the server. TQR: `toroquest:tormentor_sword`, dropped by a slain Tormentor, with a placeholder look until the boss look owner draws it (asked of the dev session, 23 Dec; not yet confirmed) | none; the only link is the item id in IC's default list (no reflection). Either order | the IC split; the boss look owner's art (hand-off note in TQR's `.claude/handoff/`); the owner's yes to push the TQR branch | IC #181 b717505: a4aec68, `cf24d303f6816549` (integration owner); the TQR branch: a4aec68, `cad64a37c1c3957b` (dev session) | C; R reported by the dev session (a dedicated server and two clients; what drove them to be confirmed). Not run: shaders, left-handed players, sound. No G |
+| 11 | Giant weapons: only a player with the Titan keystone wields them | IC, TQR | IC: its own PR, to be split out of #181 (now on #181 at b717505); TQR `claude/tormentor-sword` (a085dcf92, from `main` d86bc20d9), local, not pushed | dev session: the IC list and rule; the sword's registration, drop, combat properties and integration. The boss look owner: the sword's artwork (owner, 23 Dec) | IC: a 'Giant Weapons' list in `bettercombat.cfg`, checked on the client and the server. TQR: `toroquest:tormentor_sword`, dropped by a slain Tormentor, with a placeholder look until the boss look owner draws it (asked of the dev session, 23 Dec; not yet confirmed) | none; the only link is the item id in IC's default list (no reflection). Either order | the IC split; the boss look owner's art (hand-off note in TQR's `.claude/handoff/`); the owner's yes to push the TQR branch | IC #181 b717505: a4aec68, `cf24d303f6816549` (integration owner); the TQR branch: a4aec68, `cad64a37c1c3957b` (dev session) | C; R (23 Dec): a dedicated server and two real clients with IC, TQR, IL, Mo' Bends, Spartan Weaponry and Shields, Elenai Dodge 2, Recurrent Complex, Mowzie's Mobs, LLibrary and Ice and Fire (RLCraft fork): held, heaved, dragged as the other player sees it, clicks, damage, one in each hand, tooltips. Not run: the thud's sound, a changed list, the frosted and mossy troll weapons. No G |
 | 12 | Combat polish | IC | [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) (b717505; 157 files, +11,193/-2,112) | dev session | attacks on dedicated servers, rebuilt swings, third-person poses, config. Row 11's list leaves it (owner, 23 Dec) | none | the split of row 11; owner's review | b717505: a4aec68, `cf24d303f6816549` (`INTEGRATION_TESTS.md`, 23 Dec) | C, H (6 tests, 0 failed) |
-| 13 | The owner's animation review: TQR's human animations (talking, sitting, mannerisms, attacks) and IC's swings | TQR, IC | TQR `claude/human-animations`, local, on top of [#336](https://github.com/bglandolt/TQR/pull/336) (merged 23 Dec); IC to follow | dev session | animation data and swings in each mod; no boss (the boss look owner's), no library API | none (#336 merged) | none | n/a yet | none yet |
-| 15 | Unnecessary text out of Vehicles | Vehicles | none yet | dev session, after rows 12 and 13 (owner, 23 Dec: "obliterate those messages") | `VehicleBuilder.tell`, the one place: "The ship (n blocks) is ready…", every refusal reason, "Put back as blocks.", "Turning square…". Each becomes a sound, particles or the wheel's own movement; refusals log to the file | none | rows 12 and 13 first | n/a | none |
+| 13 | The owner's animation review and the content asked for with it (owner, 23–24 Dec): talking, sitting, mannerisms, attacks; cheers and downing an ale, dealings, the inn, fighters at rest, fear and grief, work; weapons sheathed (one-handed at the waist, two-handed on the back); riders' seat; the witch's pyre; the Sandworm's village attack staged where the player sees it (`beast/WormScene`) | TQR (IC's swings to follow) | TQR `claude/human-animations` (9e469bfc8, TQR `main` 2dd8c56df merged in), pushed, no PR yet | dev session | animation data and scenes in TQR; no library API | none | its PR; the Sandworm staging against the boss look owner (see the note below) | IL d0872eb (`576bc61c9787b377`, dev session's build; library code as 3ad09ac) | C; S: integrity, server side, interface names, bends_compile, dialogue checks all clean. R (24 Dec): dedicated server, two scripted clients: fights on foot and mounted, riders, capes and weapons on the back, boats, farmers, the smith, the inn, the witch's burning, the Sandworm's staged attack. Not run: sounds heard, OptiFine, hills, two players at one event. No G |
+| 13a | More TQR content, claimed (owner, 24 Dec) | TQR | `claude/human-animations` unless a row says | dev session | ale in clay mugs (in work); the condemned led on a lead to the pyre, captured fugitives at the stake or in a hanging cage with crows, the pillory pose; a doomsayer at the well; deserters; crow-covered corpses; tavern brawls; wounded guards in church beds, clerics; prisoner transports, guards keeping their home province; kidnappings expanded; guards who investigate | none | kidnappings: two other sessions changed `BanditCaptives.java` this week (TQR #346, #352), so merge `main` in often | n/a yet | none yet |
+| 13b | Horse, donkey and mule carts: open cart, canvas wagon; seats, cargo, lanterns (owner, 24 Dec) | Vehicles, TQR | none: not started | dev session, plan first | the cart itself in Vehicles; TQR drives it | a link between TQR and Vehicles: a new typed contract in IL under the rules between the mods (no lookups by name). That widens a shared interface: the owner decides when, once the plan is in | the plan and claim; the owner's decision on the link | n/a | none |
+| 15 | Unnecessary text out of Vehicles | Vehicles | `claude/project-thread-fpdbl4` (4e32e2f, "Wheel uses answer with a sound, not a status line"), pushed, not on `main` yet | the Duet main channel (owner, 24 Dec) | every ship line from the wheel is now a click or a low note; refusals go to the log; `/ivdeck` replies stay | none | its merge (the Duet main channel's) | not recorded yet | built, per the Duet main channel; not checked here |
+| 17 | Bandits can't use giant weapons (owner, 24 Dec) | TQR | none yet | open: any agent that claims it with the coordinator first (the dev session found the code) | `EntityBandit.updateEquipmentIfNeeded` skips any item on a TQR config list, defaulting to IC's giant weapons (Mowzie's Axe of a Thousand Metals, Ice and Fire's troll weapons, the Tormentor's sword). No link to IC and no library change. It repeats IC's default list on purpose: a typed contract could join the two later, when the owner widens shared interfaces | none | a claim; `EntityBandit.java` is a hotspot (see the note below) | n/a | none |
 
 **Merge order.** Everything that was open in IL, ISP and Vehicles has merged (22 Dec): see "Merged since the board began".
 11 and 12: either order; the TQR half of 11 first is tidier. **Priority** (owner, 23 Dec): finish the animation and combat
@@ -116,10 +120,22 @@ session owns its registration, drop, combat properties and integration, and hand
 `.claude/handoff/`.
 
 **Bandits and giant weapons** (dev session, 23 Dec): TQR's bandits pick up better blades, so they also pick up other mods'
-giant weapons (a troll's axe). **No library API for it yet** (owner, 23 Dec): first the dev session finds out whether the
-existing weapon eligibility rules (IC's list, TQR's own pickup rules) can leave them lying, and reports.
+giant weapons (a troll's axe). **No library API for it yet** (owner, 23 Dec). **The existing rules can't** (dev session, 24
+Dec): `EntityBandit.updateEquipmentIfNeeded` takes any sword or axe that hits harder than the bandit's blade, and its
+exceptions are all about the bandit, none about the item; IC's list is for players only. Only TQR's own sword is left out
+(on the local `claude/tormentor-sword`). **Decided** (owner, 24 Dec): bandits can't use giant weapons. Done in TQR alone,
+with no library change: TQR keeps its own list of items bandits leave lying (row 17).
 
-**Merge rights: settled** (owner, 23 Dec): one integration owner, the coordinator (see "Who does what").
+**Hotspot files** (24 Dec). Many agents work on TQR at once; these files changed on several branches in three days:
+`entities/creatures/mobs/EntityBandit.java` (five branches: TQR #333, #341, #342, #344, #346, #347) and
+`entities/creatures/mobs/BanditCaptives.java` (#346, #352). Before changing one: claim the work here, merge TQR `main` in
+first, keep the change small, and open the PR soon.
+
+**The Sandworm's staged attack** (row 13) is about how a boss's attack reads, which the board gives the boss look owner. That
+owner has reworked the Sandworm this week (TQR #322, #324, #334, #339, #340). The owner asked the dev session for it; the
+boss look owner should see it before it merges.
+
+**Merge rights: settled** (owner, 24 Dec): the Duet main channel merges in IL, ISP and Vehicles (see "Who does what").
 
 **IL #20, ISP #11 and Vehicles #16's author** ran its own five-mod integration build before opening them, the duplicate work the owner wants to stop.
 It can't be reached by `send_message` (no session trailer), and the integration-owner rule isn't on `main` until this board
@@ -205,7 +221,7 @@ board's say.
 4. **The stale branches:** about 70 in TQR and IC, kept for now. Delete them once you've looked?
 5. **The TQR session that wrote c4ee785: settled.** It is `session_01PAuWKQd5AyVetEQWc5NBSC`, which has since built crowd
    control on top of player forms and kept rows on this board, so it knows.
-6. **Who merges: settled** (owner, 23 Dec). One integration owner: the coordinator, each merge with the owner's yes.
+6. **Who merges: settled** (owner, 24 Dec). The Duet main channel, for IL, ISP and Vehicles.
 7. **`ARCHITECTURE.md`'s mods table** still says Vehicles requires "Forge only". It now requires IL (`CrowdControl`,
    `ClickClaims`). Only the owner edits that file.
 8. **`CrowdControl`'s internal hooks** (`tick`, `free`, `forget`, `fromServer`, `clear`) are public in `api`, so they're now
@@ -215,3 +231,4 @@ board's say.
    builds that still name them". No mod names them now (checked 23 Dec). Delete them in a cleanup?
 10. **Messages to players in Vehicles: settled** (owner, 23 Dec). No unnecessary text in any mod (`ARCHITECTURE.md`).
    Row 15 takes Vehicles' status lines out.
+13. **Bandits and giant weapons: settled** (owner, 24 Dec). Bandits can't use giant weapons: row 17, in TQR alone.
