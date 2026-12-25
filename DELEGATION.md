@@ -19,7 +19,8 @@ it, and the order it merges in.
   - finds conflicting changes before they merge;
   - reports blockers and architectural questions to the owner.
   
-  Coordinator: `session_018HAREgbnKinEg4Vc2e5HLg` (since 19 Dec). Development agents report to it with `send_message`.
+  Coordinator: the Duet main channel (see below), since 25 Dec. The dedicated coordinator session
+  (`session_018HAREgbnKinEg4Vc2e5HLg`, 19–25 Dec) handed it over and closed (owner, 25 Dec).
 - **The ISP/Vehicles overseer** (`session_018HAREgkwynX3WcE2oSKMfB`) fixes only its own two branches (ISP and Vehicles
   `claude/project-thread-q5u1du`), takes its direction from this board, and doesn't touch the library or other sessions
   (owner, 19 Dec, replacing the split recorded earlier that day). Cross-mod coordination for ISP, IL and Vehicles is the
@@ -28,9 +29,9 @@ it, and the order it merges in.
   coordinator"), `session_018HAREhy2HoBMxL7MsXW9Lj` on 24 Dec (its id changes when the chat restarts). It reviews, builds,
   merges and pushes those three repositories (owner, 24 Dec). One integration owner: parallel development is useful,
   parallel integration and duplicate audits are not (owner, 23 Dec).
-- **The coordinator** keeps this board and the one-jar records in `INTEGRATION_TESTS.md`, and sends IC and TQR requests to
-  their agents. It doesn't merge in IL, ISP or Vehicles (owner, 24 Dec). Other sessions develop, and send their rows and
-  results to the coordinator rather than editing the board.
+- **The Duet main channel is also the coordinator** (owner, 25 Dec): it keeps this board and the one-jar records in
+  `INTEGRATION_TESTS.md`, and passes IC and TQR requests to their agents. Other sessions develop, and send their rows and
+  results to it rather than editing the board.
 - **Development agents** report their progress to the coordinator, and keep their own rows below up to date.
 - **The boss look owner** (owner, 19 Dec) is the agent working on ToroQuest's Tormentor (`session_01HBJzEvzrhNfiBj4ne8bx6W`).
   It owns all boss artwork and animation refinements in every mod: models, textures, feathers and detail, poses, and how
