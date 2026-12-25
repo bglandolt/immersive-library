@@ -1,10 +1,10 @@
 package immersivelibrary.api;
 
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
 import immersivelibrary.ImmersiveLibrary;
+import immersivelibrary.control.HoldState;
 import immersivelibrary.control.Holds;
 import immersivelibrary.net.HoldSync;
 import net.minecraft.entity.player.EntityPlayer;
@@ -45,8 +45,11 @@ import net.minecraftforge.common.util.FakePlayer;
  */
 public final class CrowdControl
 {
-	/** Goes up by one when something is added here. */
-	public static final int VERSION = 1;
+	/**
+	 * Goes up by one when something is added here. 2: the library's own hooks (tick, free, forget, serverHeld,
+	 * fromServer, clear) left this class for control.HoldState (owner's yes, 25 Dec); no other mod used them.
+	 */
+	public static final int VERSION = 2;
 
 	/**
 	 * Ticks to hold for when holding again every tick while something lasts: the hold lapses this long after its maker
@@ -54,11 +57,8 @@ public final class CrowdControl
 	 */
 	public static final int RENEWED = 5;
 
-	/* Server thread: each held player's holds, by their UUID */
-	private static final Map<UUID, Holds> SERVER = new HashMap<>();
-
-	/* Client thread: the entity id of this client's own player while held, else -1 */
-	private static int clientHeld = -1;
+	/* Server thread: each held player's holds, by their UUID (kept in control.HoldState with the library's own hooks) */
+	private static final Map<UUID, Holds> SERVER = HoldState.SERVER;
 
 	private static boolean warnedClientHold;
 
@@ -118,7 +118,7 @@ public final class CrowdControl
 		}
 		if (player.world.isRemote)
 		{
-			return clientHeld >= 0 && player.getEntityId() == clientHeld;
+			return HoldState.clientHeld() >= 0 && player.getEntityId() == HoldState.clientHeld();
 		}
 		Holds holds = SERVER.get(player.getUniqueID());
 		return holds != null && holds.isHeld();
@@ -133,65 +133,6 @@ public final class CrowdControl
 		}
 		Holds holds = SERVER.get(player.getUniqueID());
 		return holds != null && holds.has(source);
-	}
-
-	/* ------------------------------------------------------------------------------------------------------------------ */
-
-	/** The library's own: a server tick of a player. Holds count down; a player whose last hold ran out is told. */
-	public static void tick(EntityPlayer player)
-	{
-		Holds holds = SERVER.get(player.getUniqueID());
-		if (holds != null && holds.tick())
-		{
-			SERVER.remove(player.getUniqueID());
-			HoldSync.send(player, false);
-		}
-	}
-
-	/** The library's own: a player died; every hold on them ends. */
-	public static void free(EntityPlayer player)
-	{
-		if (SERVER.remove(player.getUniqueID()) != null)
-		{
-			HoldSync.send(player, false);
-		}
-	}
-
-	/** The library's own: a player left the server; their holds are forgotten. Whoever held them holds them again if it still should. */
-	public static void forget(EntityPlayer player)
-	{
-		SERVER.remove(player.getUniqueID());
-	}
-
-	/** The library's own: whether the player is held, for sending (server). */
-	public static boolean serverHeld(EntityPlayer player)
-	{
-		Holds holds = SERVER.get(player.getUniqueID());
-		return holds != null && holds.isHeld();
-	}
-
-	/**
-	 * The library's own: the client is told whether its own player (this entity) is held. Client thread. Whether they
-	 * were free before and are held now.
-	 */
-	public static boolean fromServer(int entityId, boolean held)
-	{
-		boolean wasFree = clientHeld < 0;
-		clientHeld = held ? entityId : -1;
-		return wasFree && held;
-	}
-
-	/** The library's own: a world closed (client) or the server stopped. */
-	public static void clear(boolean client)
-	{
-		if (client)
-		{
-			clientHeld = -1;
-		}
-		else
-		{
-			SERVER.clear();
-		}
 	}
 
 	private static boolean onServer(EntityPlayer player)

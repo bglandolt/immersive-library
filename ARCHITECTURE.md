@@ -20,7 +20,7 @@ entry gives its date.
 | Immersive Combat (IC) | `bglandolt/immersivecombat-talent-update` (`main`) | IL, Mo' Bends, Elenai Dodge 2 | Combat rules (swings, hits, parries, weapons, NPC combat mechanics), talents and keystones (their rules, not their looks) |
 | ToroQuest Revamped (TQR) | `bglandolt/tqr` (`main`) | IC, IL, Mo' Bends, GeckoLib | The living world: civilizations, provinces, reputation, quests, NPCs and followers, bosses, the curses, and every body or look a player is drawn in |
 | Immersive Spawning (ISP) | `bglandolt/immersive-spawning` (`claude/stage-1-encounter-director`) | IL, for horde fog (on its pending branch); server side | Encounters, population, hordes, what spawns where and when |
-| Immersive Vehicles | `bglandolt/immersive-vehicles` (`main`) | Forge only | Ships, airships and other moving structures |
+| Immersive Vehicles | `bglandolt/immersive-vehicles` (`main`) | IL (crowd control, click claims) | Ships, airships and other moving structures |
 
 **Never moves into the library** (owner, 18 Dec):
 - talents, quests and dialogue;

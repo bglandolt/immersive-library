@@ -77,6 +77,6 @@ public class ImmersiveLibrary
 	{
 		immersivelibrary.net.PoseSync.clear();
 		immersivelibrary.api.PlayerForms.clear(false);
-		immersivelibrary.api.CrowdControl.clear(false);
+		immersivelibrary.control.HoldState.clear(false);
 	}
 }

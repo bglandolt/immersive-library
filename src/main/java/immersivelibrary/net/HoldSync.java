@@ -1,7 +1,6 @@
 package immersivelibrary.net;
 
 import immersivelibrary.ImmersiveLibrary;
-import immersivelibrary.api.CrowdControl;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraftforge.fml.common.Mod;
@@ -41,7 +40,7 @@ public final class HoldSync
 
 	private static void again(EntityPlayer player)
 	{
-		if (CrowdControl.serverHeld(player))
+		if (immersivelibrary.control.HoldState.serverHeld(player))
 		{
 			send(player, true);
 		}

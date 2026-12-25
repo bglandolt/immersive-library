@@ -225,17 +225,15 @@ board's say.
    that repo's PR #1 (ISP #2, Vehicles #2), so #1 stays untouched and each PR shows only its own commits.
 3. **`claude/library-poses`: settled** (owner, 19 Dec). Kept unmerged; the dev session opens it as the next IC PR once player
    forms pass in game.
-4. **The stale branches:** about 70 in TQR and IC, kept for now. Delete them once you've looked?
+4. **The stale branches: settled, kept** (owner, 25 Dec). Many hold work that never merged.
 5. **The TQR session that wrote c4ee785: settled.** It is `session_01PAuWKQd5AyVetEQWc5NBSC`, which has since built crowd
    control on top of player forms and kept rows on this board, so it knows.
 6. **Who merges: settled** (owner, 24 Dec). The Duet main channel, for IL, ISP and Vehicles.
-7. **`ARCHITECTURE.md`'s mods table** still says Vehicles requires "Forge only". It now requires IL (`CrowdControl`,
-   `ClickClaims`). Only the owner edits that file.
-8. **`CrowdControl`'s internal hooks** (`tick`, `free`, `forget`, `fromServer`, `clear`) are public in `api`, so they're now
-   part of the library's promise and can't be removed during a migration. Keep them, or move them out of `api` in a
-   cleanup (owner's yes, as the API rule says)?
-9. **The old release jars.** `releases/` on IL `main` still holds the 1.0.0, 1.0.1 and 1.0.2 jars, kept on 18 Dec "for
-   builds that still name them". No mod names them now (checked 23 Dec). Delete them in a cleanup?
+7. **`ARCHITECTURE.md`'s mods table: settled** (owner, 25 Dec). Vehicles requires IL (crowd control, click claims).
+8. **`CrowdControl`'s internal hooks: settled** (owner, 25 Dec). `tick`, `free`, `forget`, `serverHeld`, `fromServer`
+   and `clear` moved to `control.HoldState`; no other mod used them. `CrowdControl.VERSION` is 2.
+9. **The old release jars: settled** (owner, 25 Dec). Deleted from `releases/`; no build named them, and Git's history
+   keeps them.
 10. **Messages to players in Vehicles: settled** (owner, 23 Dec). No unnecessary text in any mod (`ARCHITECTURE.md`).
    Row 15 takes Vehicles' status lines out.
 13. **Bandits and giant weapons: settled** (owner, 24 Dec). Bandits can't use giant weapons: row 17, in TQR alone.
