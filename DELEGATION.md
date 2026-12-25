@@ -44,9 +44,10 @@ it, and the order it merges in.
 
 ## Rules for agents
 
-1. **Claim the work before editing.** Add a row to the ledger first, giving who, the scope, what it depends on and what
-   blocks it. Anything that moves between mods also needs the owner's yes.
-2. **Report overlapping scope at once.** Tell the coordinator, and wait for it to settle before going on.
+1. **Say what you're starting.** Send the coordinator a row (who, the scope, what it depends on) so two agents don't build
+   the same thing. It isn't a permission step: start straight away. Anything that moves between mods still needs the
+   owner's yes.
+2. **Report overlapping scope at once** to the coordinator, which settles it.
 3. **No agent changes a shared API on its own.** Changes to library contracts go through the coordinator, and follow the
    API rule in `ARCHITECTURE.md`.
 4. **No second implementation of a shared system** (fog, vignettes, Mo' Bends poses, player forms, clicks) without the
@@ -60,14 +61,17 @@ it, and the order it merges in.
 
 1. **Merge order across repos:** the library first, then the mod that provides the thing (declares it or draws it),
    then the mod that uses it.
-2. **Every in-between state is built.** Each step must leave every `main` building and working. Before the owner merges
-   a step, each `main` is built as it would stand after that step. The results go in `INTEGRATION_TESTS.md`.
-3. **The owner merges.** Before asking:
+2. **Every in-between state is built.** Each step must leave every `main` building and working. Before a step merges, each
+   `main` is built as it would stand after that step. The results go in `INTEGRATION_TESTS.md`.
+3. **Push finished work as a PR and merge it once it builds and its tests pass** (owner, 24 and 25 Dec: "keep throwing
+   content at the wall and I'll test it all working together"). No PR waits for a separate reviewer or for a game run; the
+   owner tests everything together in game. Agents don't raise the reviewer question again. Before pushing:
    - bring the branch up to date with its `main` (merge, never rebase or force-push);
    - build it;
-   - read its diff against `main`.
-   
-   Each repo's own rules also apply in it: IC's and TQR's `CLAUDE.md`, and TQR's handoff files.
+   - say in the PR which checks ran and what wasn't run.
+
+   For IL, ISP and Vehicles the Duet main channel merges (see "Who does what"). Each repo's own rules also apply in it:
+   IC's and TQR's `CLAUDE.md`, and TQR's handoff files.
 4. **The game test is the owner's.** Agents build and check, and none claims a result in Minecraft. Every report says
    which checks ran, and what was not run in game.
    

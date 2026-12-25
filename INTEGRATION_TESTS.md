@@ -50,18 +50,17 @@ gives another hash: record the commit and the hash of the jar actually used.
 | TQR | #268 (9e6d01a) | built | C |
 | Vehicles | n/a | doesn't use the library | n/a |
 
-**Current: one library jar for every mod** (integration owner, 23 Dec). This is what every `main` holds now: IL `main`
-has IL #20's code (3ad09ac), ISP `main` has #11 (000c435) and Vehicles `main` has #16 (ca35a10). Each merge commit has the
-same files as the head built here. It replaces the earlier tables of 23 Dec (against 62c6678 and a4aec68), which agreed. The library built once at IL #20's head 3ad09ac
-(86 tests, 0 failed), jar `55af84f90f5cbf9b`; the remapped-library cache emptied first. Every build used that one file, and the
-remapped copy hashed `1cd63d61a345a47e` after each:
+**Current: one library jar for every mod** (coordinator, 25 Dec). Every `main` as it stood on 25 Dec. The library's code is
+unchanged since IL #20 (3ad09ac); IL `main` 80ece8e built once, 86 tests, 0 failed, jar sha256 `0b14a3d0de9ab7b8`. The
+remapped-library cache was emptied first; every mod used that one file, and the remapped copy hashed `572162b8d1dec3e8`
+after each build. It replaces the 23 Dec tables, which agreed.
 
-| Mod | Head | Result | Evidence |
+| Mod | `main` | Result | Evidence |
 |---|---|---|---|
-| IC | `main` d0013f2; #181 (b717505) | both built; #181 6 tests, 0 failed | C, H |
-| TQR | `main` 41a2e46 | built; no unit tests | C |
-| ISP | #11 (000c435) | built; 235 tests, 0 failed | C, H |
-| Vehicles | #16 (f6b8ce6, then ca35a10 once a commit was added) | both built; 147 tests, 0 failed, 1 skipped; hashes unchanged | C, H |
+| IC | d0013f2 | built; no unit tests | C |
+| TQR | f6740b3 | built; no unit tests. Its own checks: integrity 0 errors, cell talk 0, server side 0, interface names 34 shared and 0 errors, Mo' Bends compiler 0 errors | C, S |
+| ISP | 20fe785 | built; 235 tests, 0 failed | C, H |
+| Vehicles | 098c7d1 (through #18) | built; 147 tests, 0 failed, 1 skipped | C, H |
 
 ## In game (the owner's)
 
