@@ -8,17 +8,39 @@ it, and the order it merges in.
 
 **Every agent working on any of the five mods reads these three files first.**
 
+## The rule every agent works by (owner, 25 Dec)
+
+The owner's words, for every agent and every job on this board:
+
+> We are entering the final phase of development. I want restraint, not content removal.
+>
+> * Preserve completed work. Commit and push it before making substantial changes.
+> * Do not interpret simplifying a feature as permission to delete unrelated content.
+> * Stop overengineering minor atmospheric features. A town crier does not need sophisticated village-center detection, climbing behavior or extensive structure-specific testing.
+> * Reuse existing AI, animations and mechanics wherever possible.
+> * Prioritize visible improvements to gameplay, atmosphere and NPC behavior over technical sophistication that players will barely notice.
+> * Exercise independent judgment about diminishing returns. If a minor feature becomes disproportionately complicated, simplify its implementation and move on.
+> * Keep the gibbets, jail cells, pillories and crows. The town crier should remain simple and serve as a potential precursor to the demon Omen.
+> * Preserve Immersive Vehicles for testing, but suspend further feature development until I have played it.
+>
+> I am not asking you to strip the mod down. I am asking you to stop turning every small addition into a major engineering project.
+>
+> Our priority is now finishing, integrating, polishing and releasing the substantial amount of content we have already developed. Do not expand the scope without my approval.
+
+Every job below says how much effort it deserves. If a job grows past that, simplify it and move on, or bring it to the
+coordinator; don't build more.
+
 ## TQR's release direction (owner, 25 Dec): read this before taking any job
 
 The owner's words: "Final TQR development direction: feature freeze."
 - "Social systems: finish reputation, crime, bounties, followers and existing NPC interactions."
 - "Town criers, gibbets and pillories: retain existing implementations, but stop expanding punishment and social
-  simulation." The town crier (the doomsayer in the dev session's code, on `claude/human-animations`) stays, stripped
-  down: a villager who stands near his own spot and shouts his lines. No searching for the village centre, no climbing
-  the well roof or jumping off it ("trying super hard to find the center of a village is going too far"; "keep him but
-  strip it down", 25 Dec). After him, the other village NPCs come alive through the finished animations (chatting,
-  sitting, drinking at the inn, working) with no new systems (owner, 25 Dec: "I'd rather we work on other npcs in the
-  village making them feel more alive").
+  simulation." The town crier (the doomsayer in the dev session's code) stays, kept simple: a villager who stands near
+  his own spot and calls out his lines, a possible precursor to the demon omen. He needs no village-centre search, no
+  climbing and no structure-by-structure testing ("trying super hard to find the center of a village is going too far";
+  "keep him but strip it down"; the rule above). The gibbets, jail cells, pillories and crows all stay. After him, the
+  other village NPCs come alive through the finished animations (chatting, sitting, drinking at the inn, working) with no
+  new systems ("I'd rather we work on other npcs in the village making them feel more alive").
 - "Parasites: finish sarcophagi, dormant hosts, infection and associated encounters."
 - "Ill Omens: comprehensive in-game testing, balancing and visual polish."
 - "Bosses: finish the existing roster, including the Centaur druid. Killing corresponding bosses grants advancements that
@@ -32,8 +54,8 @@ The owner's words: "Final TQR development direction: feature freeze."
   mechanics unless strictly necessary to resolve an existing problem."
 - "Target release: January 31, 2027, subject to in-game stability."
 
-What that means for a job here: finish and polish what's there, keep it simple, don't go overboard. An idea past this
-goes on the "Later" list below, with its issue left open and marked parked; nothing is deleted. Immersive Vehicles is
+What that means for a job here: finish, integrate and polish what's there; restraint, not removal. An idea past this goes
+on the "Later" list below, with its issue left open and marked parked, until the owner approves it; nothing is deleted. Immersive Vehicles is
 parked, waiting on the owner's own test of it: no new Vehicles work, and it stays in the test set.
 
 ### Later (parked, issues left open)
@@ -41,7 +63,7 @@ parked, waiting on the owner's own test of it: no new Vehicles work, and it stay
 | Idea | Where | Why parked |
 |---|---|---|
 | Horse, donkey and mule carts (row 13b) | TQR [#360](https://github.com/bglandolt/TQR/issues/360) | needs Vehicles, which is parked |
-| The rest of the 24 Dec village and road ideas (the doomsayer is kept in its simple form, above): deserters, crow-covered corpses, tavern brawls, wounded guards in church beds and clerics, prisoner transports, guards keeping their home province, kidnappings expanded, guards who investigate (row 13a) | TQR [#358](https://github.com/bglandolt/TQR/issues/358) | new content past the freeze; what's already built on `claude/human-animations` lands with row 13 |
+| The rest of the 24 Dec village and road ideas not yet built (the doomsayer, gibbets, cages, crows, pillory and ale mugs stay and land with row 13): deserters, crow-covered corpses, tavern brawls, wounded guards in church beds and clerics, prisoner transports, guards keeping their home province, kidnappings expanded, guards who investigate (row 13a) | TQR [#358](https://github.com/bglandolt/TQR/issues/358) | new content past the freeze; what's already built on `claude/human-animations` lands with row 13 |
 | Immersive Vehicles: any new work | Vehicles | parked, waiting on the owner's test |
 | Older TQR issues sorted "Park" under "Every open TQR and IC item" below (25 Dec) | TQR, issues left open | new content past the freeze |
 | Ideas on the dev session's own list: a headless horseman, a plague cart, false guards, a zombie brute, mule carts, extra medieval scenery | dev session's working notes; no issues | new content past the freeze |
@@ -149,7 +171,7 @@ Shorthand used in the Agent column:
 | 11 | Giant weapons: only a player with the Titan keystone wields them | IC, TQR | IC: its own PR, to be split out of #181 (now on #181 at b717505); TQR `claude/tormentor-sword` (a085dcf92, from `main` d86bc20d9), local, not pushed | dev session: the IC list and rule; the sword's registration, drop, combat properties and integration. The boss look owner: the sword's artwork (owner, 23 Dec) | IC: a 'Giant Weapons' list in `bettercombat.cfg`, checked on the client and the server. TQR: `toroquest:tormentor_sword`, dropped by a slain Tormentor, with a placeholder look until the boss look owner draws it (asked of the dev session, 23 Dec; not yet confirmed) | none; the only link is the item id in IC's default list (no reflection). Either order | the IC split; the boss look owner's art (hand-off note in TQR's `.claude/handoff/`); the owner's yes to push the TQR branch | IC #181 b717505: a4aec68, `cf24d303f6816549` (integration owner); the TQR branch: a4aec68, `cad64a37c1c3957b` (dev session) | C; R (23 Dec): a dedicated server and two real clients with IC, TQR, IL, Mo' Bends, Spartan Weaponry and Shields, Elenai Dodge 2, Recurrent Complex, Mowzie's Mobs, LLibrary and Ice and Fire (RLCraft fork): held, heaved, dragged as the other player sees it, clicks, damage, one in each hand, tooltips. Not run: the thud's sound, a changed list, the frosted and mossy troll weapons. No G |
 | 12 | Combat polish | IC | [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) (b717505; 157 files, +11,193/-2,112) | dev session | attacks on dedicated servers, rebuilt swings, third-person poses, config. Row 11's list leaves it (owner, 23 Dec) | none | the split of row 11; owner's review | b717505: a4aec68, `cf24d303f6816549` (`INTEGRATION_TESTS.md`, 23 Dec) | C, H (6 tests, 0 failed) |
 | 13 | The owner's animation review and the content asked for with it (owner, 23–24 Dec): talking, sitting, mannerisms, attacks; cheers and downing an ale, dealings, the inn, fighters at rest, fear and grief, work; weapons sheathed (one-handed at the waist, two-handed on the back); riders' seat; the witch's pyre; the Sandworm's village attack staged where the player sees it (`beast/WormScene`) | TQR (IC's swings to follow) | TQR `claude/human-animations` (9e469bfc8, TQR `main` 2dd8c56df merged in), pushed, no PR yet | dev session | animation data and scenes in TQR; no library API | none | its PR; the Sandworm staging against the boss look owner (see the note below) | IL d0872eb (`576bc61c9787b377`, dev session's build; library code as 3ad09ac) | C; S: integrity, server side, interface names, bends_compile, dialogue checks all clean. R (24 Dec): dedicated server, two scripted clients: fights on foot and mounted, riders, capes and weapons on the back, boats, farmers, the smith, the inn, the witch's burning, the Sandworm's staged attack. Not run: sounds heard, OptiFine, hills, two players at one event. No G |
-| 13a | More TQR content (owner, 24 Dec): parked (owner, 25 Dec), on the Later list; what is built lands with row 13 | TQR | `claude/human-animations` unless a row says | dev session | ale in clay mugs (in work); the condemned led on a lead to the pyre, captured fugitives at the stake or in a hanging cage with crows, the pillory pose; the doomsayer (kept, stripped down: see the release direction); deserters; crow-covered corpses; tavern brawls; wounded guards in church beds, clerics; prisoner transports, guards keeping their home province; kidnappings expanded; guards who investigate | none | kidnappings: two other sessions changed `BanditCaptives.java` this week (TQR #346, #352), so merge `main` in often | n/a yet | none yet |
+| 13a | More TQR content (owner, 24 Dec): parked (owner, 25 Dec), on the Later list; what is built lands with row 13 | TQR | `claude/human-animations` unless a row says | dev session | ale in clay mugs (in work); the condemned led on a lead to the pyre, captured fugitives at the stake or in a hanging cage with crows, the pillory pose (all kept, landing with row 13); the doomsayer (kept simple: see the release direction); deserters; crow-covered corpses; tavern brawls; wounded guards in church beds, clerics; prisoner transports, guards keeping their home province; kidnappings expanded; guards who investigate | none | kidnappings: two other sessions changed `BanditCaptives.java` this week (TQR #346, #352), so merge `main` in often | n/a yet | none yet |
 | 13b | Horse, donkey and mule carts: open cart, canvas wagon; seats, cargo, lanterns (owner, 24 Dec) | Vehicles, TQR | parked (owner, 25 Dec): TQR #360, on the Later list | dev session, plan first | the cart itself in Vehicles; TQR drives it | a link between TQR and Vehicles: a new typed contract in IL under the rules between the mods (no lookups by name). That widens a shared interface: the owner decides when, once the plan is in | the plan and claim; the owner's decision on the link | n/a | none |
 | 17 | Bandits can't use giant weapons (owner, 24 Dec) | TQR | none yet; TQR #357 | dev session, after TQR #356 (it found the code) | `EntityBandit.updateEquipmentIfNeeded` skips any item on a TQR config list, defaulting to IC's giant weapons (Mowzie's Axe of a Thousand Metals, Ice and Fire's troll weapons, the Tormentor's sword). No link to IC and no library change. It repeats IC's default list on purpose: a typed contract could join the two later, when the owner widens shared interfaces | none | a claim; `EntityBandit.java` is a hotspot (see the note below) | n/a | none |
 
@@ -191,18 +213,18 @@ An agent told "take your next job from the board" finds its area here and takes 
 issue says the goal in the owner's words, the files, what not to touch, what it waits on and how to check it. Merge `main`
 in before each job; merge once it builds (owner, 24-25 Dec).
 
-| Area | Owner | Next jobs, in order | Why this order |
-|---|---|---|---|
-| TQR fighter AI | the agent that wrote `claude/archer-pillars` | TQR [#354](https://github.com/bglandolt/TQR/issues/354): `claude/archer-pillars` and `claude/clever-planck-qrsi6r`'s last commit (ground memory landed in #362, the straight chase in #361) | small; landing them first spares the animation branch their conflicts |
-| TQR village life | dev session, first (owner, 25 Dec) | on `claude/human-animations` (TQR [#355](https://github.com/bglandolt/TQR/issues/355)'s branch): strip the doomsayer down to a villager who shouts near his own spot (drop the centre search, the well roof and the jump, and the tests of where he can stand); then put the finished animations to work on the other village NPCs, with no new systems | the owner's order; it lands with #355 |
-| IC combat | dev session, after village life | IC [#183](https://github.com/bglandolt/immersivecombat-talent-update/issues/183): split the giant-weapons list out of #181, land both (rows 11, 12); then IC #182 | the owner's priority: combat and animation first |
-| TQR animations | dev session, after IC #183 | TQR #355 row 13 (with the village-life work above), with the boss look owner's two Sandworm fixes in its comments (after #354), [#356](https://github.com/bglandolt/TQR/issues/356) row 11's sword, [#357](https://github.com/bglandolt/TQR/issues/357) row 17 | 357 needs 356's item id. Rows 13a and 13b are on the Later list |
-| TQR boss looks | boss look owner | TQR [#359](https://github.com/bglandolt/TQR/issues/359): `-bones` and `-spin` up to `main` and landed, after #355 | they share about 20 files with #355 |
-| TQR bosses | next free agent; the boss look owner for any look | TQR [#363](https://github.com/bglandolt/TQR/issues/363): an advancement for each boss kill; then [#364](https://github.com/bglandolt/TQR/issues/364): the Centaur druid, plan first (nothing exists) | the advancements need no design; the druid needs the owner's yes on a plan |
-| IC keystone unlocks | dev session, after its queue above | IC [#184](https://github.com/bglandolt/immersivecombat-talent-update/issues/184): a keystone unlocked by an advancement | waits on TQR #363's ids and the owner's choice of which boss unlocks which keystone |
-| TQR structures | next free agent (code); the owner (builds) | TQR [#365](https://github.com/bglandolt/TQR/issues/365): site boxes and spawner spots, still wrong on `main`; then the owner's builds below | the code half is small and makes every build that lands work |
-| TQR parasites | next free agent | TQR [#366](https://github.com/bglandolt/TQR/issues/366): sarcophagi, plan first (nothing exists), then the grown-Sandworm encounter | dormant hosts and infection are built and wait on the owner's eye |
-| IL, ISP | Duet main channel | reviews, builds and merges what lands; one-jar build records; requests to IC and TQR as issues | Vehicles is parked, waiting on the owner's test |
+| Area | Owner | Next jobs, in order | Why this order | How much effort |
+|---|---|---|---|---|
+| TQR fighter AI | the agent that wrote `claude/archer-pillars` | TQR [#354](https://github.com/bglandolt/TQR/issues/354): `claude/archer-pillars` and `claude/clever-planck-qrsi6r`'s last commit (ground memory landed in #362, the straight chase in #361) | small; landing them first spares the animation branch their conflicts | small: land finished branches, fix only what the merge breaks |
+| TQR village life | dev session, first (owner, 25 Dec) | on `claude/human-animations` (TQR [#355](https://github.com/bglandolt/TQR/issues/355)'s branch): commit and push what is built; keep the doomsayer simple, a villager who calls out near his own spot (no centre search, no climbing, no structure-by-structure tests); then put the finished animations to work on the other village NPCs, with no new systems | the owner's order; it lands with #355 | small: commit and push first; the crier calls out from his own spot; the other NPCs reuse finished animations; no new systems |
+| IC combat | dev session, after village life | IC [#183](https://github.com/bglandolt/immersivecombat-talent-update/issues/183): split the giant-weapons list out of #181, land both (rows 11, 12); then IC #182 | the owner's priority: combat and animation first | medium: a split and two merges of finished work |
+| TQR animations | dev session, after IC #183 | TQR #355 row 13 (with the village-life work above), with the boss look owner's two Sandworm fixes in its comments (after #354), [#356](https://github.com/bglandolt/TQR/issues/356) row 11's sword, [#357](https://github.com/bglandolt/TQR/issues/357) row 17 | 357 needs 356's item id. Rows 13a and 13b are on the Later list | medium: land finished work; the sword is an item and a drop; the bandit rule is one config list |
+| TQR boss looks | boss look owner | TQR [#359](https://github.com/bglandolt/TQR/issues/359): `-bones` and `-spin` up to `main` and landed, after #355 | they share about 20 files with #355 | small: bring finished branches up to main |
+| TQR bosses | next free agent; the boss look owner for any look | TQR [#363](https://github.com/bglandolt/TQR/issues/363): an advancement for each boss kill; then [#364](https://github.com/bglandolt/TQR/issues/364): the Centaur druid, plan first (nothing exists) | the advancements need no design; the druid needs the owner's yes on a plan | small for the advancements (data files); the druid is the one real build left: one boss in the existing framework, a handful of attacks, no new systems |
+| IC keystone unlocks | dev session, after its queue above | IC [#184](https://github.com/bglandolt/immersivecombat-talent-update/issues/184): a keystone unlocked by an advancement | waits on TQR #363's ids and the owner's choice of which boss unlocks which keystone | small: one config list read like the trophies |
+| TQR structures | next free agent (code); the owner (builds) | TQR [#365](https://github.com/bglandolt/TQR/issues/365): site boxes and spawner spots, still wrong on `main`; then the owner's builds below | the code half is small and makes every build that lands work | small: two bug fixes; the builds are the owner's |
+| TQR parasites | next free agent | TQR [#366](https://github.com/bglandolt/TQR/issues/366): sarcophagi, plan first (nothing exists), then the grown-Sandworm encounter | dormant hosts and infection are built and wait on the owner's eye | small to medium: a plan the owner approves, built from blocks and systems that exist |
+| IL, ISP | Duet main channel | reviews, builds and merges what lands; one-jar build records; requests to IC and TQR as issues | Vehicles is parked, waiting on the owner's test | ongoing |
 
 ### The road to 31 January (proposed dates, coordinator, 25 Dec)
 
@@ -210,7 +232,7 @@ These dates are a proposal, not the owner's: "Target release: January 31, 2027, 
 
 | Weeks | What lands | Who |
 |---|---|---|
-| 25 Dec to 1 Jan | the doomsayer stripped down and village life on `claude/human-animations`; IC #183 (rows 11, 12); TQR #354 fighter AI; TQR #355 to #357 (animations, the Tormentor's sword, bandits and giant weapons); TQR #359 boss looks after #355 | dev session; fighter AI agent; boss look owner |
+| 25 Dec to 1 Jan | the doomsayer kept simple and village life on `claude/human-animations`; IC #183 (rows 11, 12); TQR #354 fighter AI; TQR #355 to #357 (animations, the Tormentor's sword, bandits and giant weapons); TQR #359 boss looks after #355 | dev session; fighter AI agent; boss look owner |
 | 2 to 11 Jan | TQR #363 boss advancements and IC #184 unlocks; TQR #365 structure code; the Centaur druid's and the sarcophagi's plans (#364, #366) to the owner; the owner's structure builds start landing | next free agents; the owner |
 | 12 to 21 Jan | the Centaur druid built and drawn; sarcophagi built; dialogue (#284 once the owner has read it, #202); quests and notices reviewed (#81, #85); Future MC decided (#226) | next free agents; boss look owner; the owner |
 | 22 to 31 Jan | no new content: fixes from the owner's play-tests only, multiplayer and performance checks, one last full build of every mod against one library jar | everyone; the owner tests |
@@ -227,7 +249,7 @@ These dates are a proposal, not the owner's: "Target release: January 31, 2027, 
 A first pass by title and what `main` shows; the agent that takes one reads it first. "Park" means it goes on the Later list with its issue left open; nothing is closed. Only the suite thread's own issues have been changed; the rest are listed here for the coordinator.
 
 - **Keep (finish, fix, test):** TQR #81 quest sites and test commands, #84 boss arenas and sounds checked, #85 the economy tested, #142 fighter AI correctness, #143 guard and Lord work discovery, #146 integration hand-off, #160 orc size, #163 mask clearance, #174 wall gaps, #177 trophy placeholders, #179 stabilization and modpack config, #181 clipped menu text, #182 mounted guards' seat (may be done by #355's riders), #183 execution work order (the parts that are fixes), #185 capes, #186 the Sandworm's ground, #187 guard combat pacing, #188 calmer patrols, #196 omen testing follow-up, #200 and #218 approved features against `main`, #202 dialogue audit, #205 the pirate ship (stationary ships are in the direction), #211 test commands, #217 conflicting decisions, #226 Future MC, #326 the castle corner, PR #284 dialogue pass (waits on the owner), #354 to #357, #359, #363 to #366. IC #181, #182, #183, #184, #180, #159, #156, #68.
-- **Trim (keep the fix, park the new parts):** TQR #169 and #183 (boss introductions and new presentation park; fixes stay), #229 Ill Omens (testing stays; the black cat shapeshifter quest parks), #193 contextual greetings (fold into the dialogue overhaul; no new menu), #358 (the doomsayer stays, stripped down).
+- **Trim (keep what is built and the fixes; park only new parts not yet built):** TQR #169 and #183 (boss introductions and new presentation park; fixes stay), #229 Ill Omens (testing stays; the black cat shapeshifter quest parks), #193 contextual greetings (fold into the dialogue overhaul; no new menu), #358 (the doomsayer, gibbets, cages, crows and pillory stay).
 - **Park:** TQR #102 hostage rescue, #126 captive escorts, #159 bandit redemption, #161 orc warchief banner, #162 oathbreakers, #164 and #165 beast aftermath, #166, #167, #171, #175 and #176 new boss and omen introductions, #168 the storm's vortex (the asteroids are built), #172 guard reinforcements, #173 guard population, #178 Lord donations, #180 more ambient talk, #194 nested topics, #195 Weather2 tornado, #204 reclaiming a bandit village, #206 bandit masks' new crime rules, #207 village visitors, #208 laws parchment and letters, #360 carts.
 
 ### Unowned or unclaimed work found by the audit
