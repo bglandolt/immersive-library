@@ -302,8 +302,8 @@ The setup:
 - **When the library changes,** build it (`./gradlew build`), then rebuild every mod that uses it. A mod picks up the new
   jar on its next build: Gradle doesn't cache a jar from a local folder, and ForgeGradle redoes its readable-names copy
   when the jar changes.
-- **No releases and no version branches.** The 1.0.0 to 1.0.2 jars stay in `releases/` only for builds that still name
-  them; nothing new goes there.
+- **No releases and no version branches.** The old 1.0.0 to 1.0.2 jars left the repository on 25 Dec (no build named
+  them; Git's history keeps them).
 - **Fixed:** Forge 1.12.2-14.23.5.2860, ForgeGradle 3.0.197, Gradle 4.9 (the wrapper), mappings snapshot
   20171003-1.12, Java 8, and every outside mod at an exact file.
 

@@ -52,7 +52,7 @@ public final class HeldInput
 	private static void told(HoldMessage message)
 	{
 		Minecraft mc = Minecraft.getMinecraft();
-		if (CrowdControl.fromServer(message.entityId, message.held) && mc.player != null)
+		if (immersivelibrary.control.HoldState.fromServer(message.entityId, message.held) && mc.player != null)
 		{
 			letGo(mc);
 			if (mc.currentScreen instanceof GuiContainer)
@@ -174,7 +174,7 @@ public final class HeldInput
 	{
 		if (event.getWorld().isRemote)
 		{
-			CrowdControl.clear(true);
+			immersivelibrary.control.HoldState.clear(true);
 		}
 	}
 }

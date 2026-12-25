@@ -89,7 +89,7 @@ public final class HoldRules
 	{
 		if (event.side == Side.SERVER && event.phase == TickEvent.Phase.END)
 		{
-			CrowdControl.tick(event.player);
+			HoldState.tick(event.player);
 		}
 	}
 
@@ -99,13 +99,13 @@ public final class HoldRules
 	{
 		if (event.getEntityLiving() instanceof EntityPlayer && !event.getEntityLiving().world.isRemote)
 		{
-			CrowdControl.free((EntityPlayer) event.getEntityLiving());
+			HoldState.free((EntityPlayer) event.getEntityLiving());
 		}
 	}
 
 	@SubscribeEvent
 	public static void onLoggedOut(PlayerEvent.PlayerLoggedOutEvent event)
 	{
-		CrowdControl.forget(event.player);
+		HoldState.forget(event.player);
 	}
 }

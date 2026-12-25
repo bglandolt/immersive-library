@@ -112,8 +112,8 @@ Shorthand used in the Agent column:
 | 12 | Combat polish | IC | [#181](https://github.com/bglandolt/immersivecombat-talent-update/pull/181) (b717505; 157 files, +11,193/-2,112) | dev session | attacks on dedicated servers, rebuilt swings, third-person poses, config. Row 11's list leaves it (owner, 23 Dec) | none | the split of row 11; owner's review | b717505: a4aec68, `cf24d303f6816549` (`INTEGRATION_TESTS.md`, 23 Dec) | C, H (6 tests, 0 failed) |
 | 13 | The owner's animation review and the content asked for with it (owner, 23–24 Dec): talking, sitting, mannerisms, attacks; cheers and downing an ale, dealings, the inn, fighters at rest, fear and grief, work; weapons sheathed (one-handed at the waist, two-handed on the back); riders' seat; the witch's pyre; the Sandworm's village attack staged where the player sees it (`beast/WormScene`) | TQR (IC's swings to follow) | TQR `claude/human-animations` (9e469bfc8, TQR `main` 2dd8c56df merged in), pushed, no PR yet | dev session | animation data and scenes in TQR; no library API | none | its PR; the Sandworm staging against the boss look owner (see the note below) | IL d0872eb (`576bc61c9787b377`, dev session's build; library code as 3ad09ac) | C; S: integrity, server side, interface names, bends_compile, dialogue checks all clean. R (24 Dec): dedicated server, two scripted clients: fights on foot and mounted, riders, capes and weapons on the back, boats, farmers, the smith, the inn, the witch's burning, the Sandworm's staged attack. Not run: sounds heard, OptiFine, hills, two players at one event. No G |
 | 13a | More TQR content, claimed (owner, 24 Dec) | TQR | `claude/human-animations` unless a row says | dev session | ale in clay mugs (in work); the condemned led on a lead to the pyre, captured fugitives at the stake or in a hanging cage with crows, the pillory pose; a doomsayer at the well; deserters; crow-covered corpses; tavern brawls; wounded guards in church beds, clerics; prisoner transports, guards keeping their home province; kidnappings expanded; guards who investigate | none | kidnappings: two other sessions changed `BanditCaptives.java` this week (TQR #346, #352), so merge `main` in often | n/a yet | none yet |
-| 13b | Horse, donkey and mule carts: open cart, canvas wagon; seats, cargo, lanterns (owner, 24 Dec) | Vehicles, TQR | none: not started | dev session, plan first | the cart itself in Vehicles; TQR drives it | a link between TQR and Vehicles: a new typed contract in IL under the rules between the mods (no lookups by name). That widens a shared interface: the owner decides when, once the plan is in | the plan and claim; the owner's decision on the link | n/a | none |
-| 17 | Bandits can't use giant weapons (owner, 24 Dec) | TQR | none yet | open: any agent that claims it with the coordinator first (the dev session found the code) | `EntityBandit.updateEquipmentIfNeeded` skips any item on a TQR config list, defaulting to IC's giant weapons (Mowzie's Axe of a Thousand Metals, Ice and Fire's troll weapons, the Tormentor's sword). No link to IC and no library change. It repeats IC's default list on purpose: a typed contract could join the two later, when the owner widens shared interfaces | none | a claim; `EntityBandit.java` is a hotspot (see the note below) | n/a | none |
+| 13b | Horse, donkey and mule carts: open cart, canvas wagon; seats, cargo, lanterns (owner, 24 Dec) | Vehicles, TQR | none: not started; plan is TQR #360 | dev session, plan first | the cart itself in Vehicles; TQR drives it | a link between TQR and Vehicles: a new typed contract in IL under the rules between the mods (no lookups by name). That widens a shared interface: the owner decides when, once the plan is in | the plan and claim; the owner's decision on the link | n/a | none |
+| 17 | Bandits can't use giant weapons (owner, 24 Dec) | TQR | none yet; TQR #357 | dev session, after TQR #356 (it found the code) | `EntityBandit.updateEquipmentIfNeeded` skips any item on a TQR config list, defaulting to IC's giant weapons (Mowzie's Axe of a Thousand Metals, Ice and Fire's troll weapons, the Tormentor's sword). No link to IC and no library change. It repeats IC's default list on purpose: a typed contract could join the two later, when the owner widens shared interfaces | none | a claim; `EntityBandit.java` is a hotspot (see the note below) | n/a | none |
 
 **Merge order.** Everything that was open in IL, ISP and Vehicles has merged (22 Dec): see "Merged since the board began".
 11 and 12: either order; the TQR half of 11 first is tidier. **Priority** (owner, 23 Dec): finish the animation and combat
@@ -146,6 +146,20 @@ boss look owner should see it before it merges.
 
 **IL #20, ISP #11 and Vehicles #16's author** ran its own five-mod integration build before opening them, the duplicate work the owner wants to stop.
 The integration-owner rule has been on `main` since IL #24 (24 Dec), so the next agent that reads the board has it.
+
+### Next job by area (coordinator, 25 Dec)
+
+An agent told "take your next job from the board" finds its area here and takes the first open issue in its order. Each
+issue says the goal in the owner's words, the files, what not to touch, what it waits on and how to check it. Merge `main`
+in before each job; merge once it builds (owner, 24-25 Dec).
+
+| Area | Owner | Next jobs, in order | Why this order |
+|---|---|---|---|
+| TQR fighter AI | the agent that wrote `claude/archer-pillars`, `-chase-straight`, `-ground-memory` | TQR [#354](https://github.com/bglandolt/TQR/issues/354): land those three and `claude/clever-planck-qrsi6r`'s last commit | small and level with `main`; landing them first spares the animation branch their conflicts |
+| IC combat | dev session | IC [#183](https://github.com/bglandolt/immersivecombat-talent-update/issues/183): split the giant-weapons list out of #181, land both (rows 11, 12); then IC #182 | the owner's priority: combat and animation first |
+| TQR animations and village life | dev session, after IC #183 | TQR [#355](https://github.com/bglandolt/TQR/issues/355) row 13 (after #354), [#356](https://github.com/bglandolt/TQR/issues/356) row 11's sword, [#357](https://github.com/bglandolt/TQR/issues/357) row 17, [#358](https://github.com/bglandolt/TQR/issues/358) row 13a, [#360](https://github.com/bglandolt/TQR/issues/360) row 13b's plan | 357 needs 356's item id; 358 builds on 355; the cart plan waits for the owner's word on a library link |
+| TQR boss looks | boss look owner | TQR [#359](https://github.com/bglandolt/TQR/issues/359): `-bones` and `-spin` up to `main` and landed, after #355 | they share about 20 files with #355 |
+| IL, ISP, Vehicles | Duet main channel | reviews, builds and merges what lands; one-jar build records; requests to IC and TQR as issues | |
 
 ### Unowned or unclaimed work found by the audit
 
@@ -225,17 +239,15 @@ board's say.
    that repo's PR #1 (ISP #2, Vehicles #2), so #1 stays untouched and each PR shows only its own commits.
 3. **`claude/library-poses`: settled** (owner, 19 Dec). Kept unmerged; the dev session opens it as the next IC PR once player
    forms pass in game.
-4. **The stale branches:** about 70 in TQR and IC, kept for now. Delete them once you've looked?
+4. **The stale branches: settled, kept** (owner, 25 Dec). Many hold work that never merged.
 5. **The TQR session that wrote c4ee785: settled.** It is `session_01PAuWKQd5AyVetEQWc5NBSC`, which has since built crowd
    control on top of player forms and kept rows on this board, so it knows.
 6. **Who merges: settled** (owner, 24 Dec). The Duet main channel, for IL, ISP and Vehicles.
-7. **`ARCHITECTURE.md`'s mods table** still says Vehicles requires "Forge only". It now requires IL (`CrowdControl`,
-   `ClickClaims`). Only the owner edits that file.
-8. **`CrowdControl`'s internal hooks** (`tick`, `free`, `forget`, `fromServer`, `clear`) are public in `api`, so they're now
-   part of the library's promise and can't be removed during a migration. Keep them, or move them out of `api` in a
-   cleanup (owner's yes, as the API rule says)?
-9. **The old release jars.** `releases/` on IL `main` still holds the 1.0.0, 1.0.1 and 1.0.2 jars, kept on 18 Dec "for
-   builds that still name them". No mod names them now (checked 23 Dec). Delete them in a cleanup?
+7. **`ARCHITECTURE.md`'s mods table: settled** (owner, 25 Dec). Vehicles requires IL (crowd control, click claims).
+8. **`CrowdControl`'s internal hooks: settled** (owner, 25 Dec). `tick`, `free`, `forget`, `serverHeld`, `fromServer`
+   and `clear` moved to `control.HoldState`; no other mod used them. `CrowdControl.VERSION` is 2.
+9. **The old release jars: settled** (owner, 25 Dec). Deleted from `releases/`; no build named them, and Git's history
+   keeps them.
 10. **Messages to players in Vehicles: settled** (owner, 23 Dec). No unnecessary text in any mod (`ARCHITECTURE.md`).
    Row 15 takes Vehicles' status lines out.
 13. **Bandits and giant weapons: settled** (owner, 24 Dec). Bandits can't use giant weapons: row 17, in TQR alone.
