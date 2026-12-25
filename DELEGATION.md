@@ -43,6 +43,7 @@ parked, waiting on the owner's own test of it: no new Vehicles work, and it stay
 | Horse, donkey and mule carts (row 13b) | TQR [#360](https://github.com/bglandolt/TQR/issues/360) | needs Vehicles, which is parked |
 | The rest of the 24 Dec village and road ideas (the doomsayer is kept in its simple form, above): deserters, crow-covered corpses, tavern brawls, wounded guards in church beds and clerics, prisoner transports, guards keeping their home province, kidnappings expanded, guards who investigate (row 13a) | TQR [#358](https://github.com/bglandolt/TQR/issues/358) | new content past the freeze; what's already built on `claude/human-animations` lands with row 13 |
 | Immersive Vehicles: any new work | Vehicles | parked, waiting on the owner's test |
+| Older TQR issues sorted "Park" under "Every open TQR and IC item" below (25 Dec) | TQR, issues left open | new content past the freeze |
 | Ideas on the dev session's own list: a headless horseman, a plague cart, false guards, a zombie brute, mule carts, extra medieval scenery | dev session's working notes; no issues | new content past the freeze |
 
 ## Who does what
@@ -197,7 +198,37 @@ in before each job; merge once it builds (owner, 24-25 Dec).
 | IC combat | dev session, after village life | IC [#183](https://github.com/bglandolt/immersivecombat-talent-update/issues/183): split the giant-weapons list out of #181, land both (rows 11, 12); then IC #182 | the owner's priority: combat and animation first |
 | TQR animations | dev session, after IC #183 | TQR #355 row 13 (with the village-life work above), with the boss look owner's two Sandworm fixes in its comments (after #354), [#356](https://github.com/bglandolt/TQR/issues/356) row 11's sword, [#357](https://github.com/bglandolt/TQR/issues/357) row 17 | 357 needs 356's item id. Rows 13a and 13b are on the Later list |
 | TQR boss looks | boss look owner | TQR [#359](https://github.com/bglandolt/TQR/issues/359): `-bones` and `-spin` up to `main` and landed, after #355 | they share about 20 files with #355 |
+| TQR bosses | next free agent; the boss look owner for any look | TQR [#363](https://github.com/bglandolt/TQR/issues/363): an advancement for each boss kill; then [#364](https://github.com/bglandolt/TQR/issues/364): the Centaur druid, plan first (nothing exists) | the advancements need no design; the druid needs the owner's yes on a plan |
+| IC keystone unlocks | dev session, after its queue above | IC [#184](https://github.com/bglandolt/immersivecombat-talent-update/issues/184): a keystone unlocked by an advancement | waits on TQR #363's ids and the owner's choice of which boss unlocks which keystone |
+| TQR structures | next free agent (code); the owner (builds) | TQR [#365](https://github.com/bglandolt/TQR/issues/365): site boxes and spawner spots, still wrong on `main`; then the owner's builds below | the code half is small and makes every build that lands work |
+| TQR parasites | next free agent | TQR [#366](https://github.com/bglandolt/TQR/issues/366): sarcophagi, plan first (nothing exists), then the grown-Sandworm encounter | dormant hosts and infection are built and wait on the owner's eye |
 | IL, ISP | Duet main channel | reviews, builds and merges what lands; one-jar build records; requests to IC and TQR as issues | Vehicles is parked, waiting on the owner's test |
+
+### The road to 31 January (proposed dates, coordinator, 25 Dec)
+
+These dates are a proposal, not the owner's: "Target release: January 31, 2027, subject to in-game stability."
+
+| Weeks | What lands | Who |
+|---|---|---|
+| 25 Dec to 1 Jan | the doomsayer stripped down and village life on `claude/human-animations`; IC #183 (rows 11, 12); TQR #354 fighter AI; TQR #355 to #357 (animations, the Tormentor's sword, bandits and giant weapons); TQR #359 boss looks after #355 | dev session; fighter AI agent; boss look owner |
+| 2 to 11 Jan | TQR #363 boss advancements and IC #184 unlocks; TQR #365 structure code; the Centaur druid's and the sarcophagi's plans (#364, #366) to the owner; the owner's structure builds start landing | next free agents; the owner |
+| 12 to 21 Jan | the Centaur druid built and drawn; sarcophagi built; dialogue (#284 once the owner has read it, #202); quests and notices reviewed (#81, #85); Future MC decided (#226) | next free agents; boss look owner; the owner |
+| 22 to 31 Jan | no new content: fixes from the owner's play-tests only, multiplayer and performance checks, one last full build of every mod against one library jar | everyone; the owner tests |
+
+**The biggest gaps (25 Dec, read from TQR `main` c0396db6 and every branch):**
+- **Bosses:** eight are in, each with a trophy: the Obseraph, its Follower (the Archmage), the Tormentor, the Grave Titan, the Sandworm, the Storm Elemental, the Vampwither and the Brood Mother. No boss gives an advancement. The Centaur druid doesn't exist on any branch. The Tormentor's sword has its look but no item (#356).
+- **Boss to keystone:** IC unlocks keystones by eating trophies today (Obseraph's eye: Valkyrie; Grave Titan's nose: Dread Knight; Ice and Fire's cyclops eye: Titan), by nights fed (Werewolf, Vampwither), a dragon's heart (Dragon Knight) and reputation (Samurai). Shadowform and Sylvan are open to all. Which boss unlocks which keystone is the owner's call.
+- **Structures:** six quest jobs in `quests.json` name a structure that isn't installed: `toroquest_boss_archmage`, `toroquest_boss_grave_titan`, `toroquest_boss_spider_lair`, `toroquest_magma_pit`, `toroquest_skeleton_pit`, `toroquest_spider_nest`; the castle wall's `castle_tower_0` is missing (#326); one ship is installed (`toroquest_bandit_ship`), and the coastal Lord's pirate ship is #205. Installed: 16 quest files (bandit camp 4, bandit fort 5, haunted fort 2, ruined catacomb 2, the Tormentor's arena and shrine, the bandit ship) and 171 village pieces.
+- **Parasites:** dormant hosts and infection built; sarcophagi not started.
+- **Ill Omens, quests and notices, dialogue, fighter AI:** built; what is left is the owner's testing, the fixes from it and the review issues kept below.
+
+### Every open TQR and IC item, sorted against the freeze (coordinator, 25 Dec)
+
+A first pass by title and what `main` shows; the agent that takes one reads it first. "Park" means it goes on the Later list with its issue left open; nothing is closed. Only the suite thread's own issues have been changed; the rest are listed here for the coordinator.
+
+- **Keep (finish, fix, test):** TQR #81 quest sites and test commands, #84 boss arenas and sounds checked, #85 the economy tested, #142 fighter AI correctness, #143 guard and Lord work discovery, #146 integration hand-off, #160 orc size, #163 mask clearance, #174 wall gaps, #177 trophy placeholders, #179 stabilization and modpack config, #181 clipped menu text, #182 mounted guards' seat (may be done by #355's riders), #183 execution work order (the parts that are fixes), #185 capes, #186 the Sandworm's ground, #187 guard combat pacing, #188 calmer patrols, #196 omen testing follow-up, #200 and #218 approved features against `main`, #202 dialogue audit, #205 the pirate ship (stationary ships are in the direction), #211 test commands, #217 conflicting decisions, #226 Future MC, #326 the castle corner, PR #284 dialogue pass (waits on the owner), #354 to #357, #359, #363 to #366. IC #181, #182, #183, #184, #180, #159, #156, #68.
+- **Trim (keep the fix, park the new parts):** TQR #169 and #183 (boss introductions and new presentation park; fixes stay), #229 Ill Omens (testing stays; the black cat shapeshifter quest parks), #193 contextual greetings (fold into the dialogue overhaul; no new menu), #358 (the doomsayer stays, stripped down).
+- **Park:** TQR #102 hostage rescue, #126 captive escorts, #159 bandit redemption, #161 orc warchief banner, #162 oathbreakers, #164 and #165 beast aftermath, #166, #167, #171, #175 and #176 new boss and omen introductions, #168 the storm's vortex (the asteroids are built), #172 guard reinforcements, #173 guard population, #178 Lord donations, #180 more ambient talk, #194 nested topics, #195 Weather2 tornado, #204 reclaiming a bandit village, #206 bandit masks' new crime rules, #207 village visitors, #208 laws parchment and letters, #360 carts.
 
 ### Unowned or unclaimed work found by the audit
 
