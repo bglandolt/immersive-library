@@ -69,6 +69,9 @@ it, and the order it merges in.
    - build it;
    - say in the PR which checks ran and what wasn't run.
 
+   **Not yet the case in TQR** (coordinator, 25 Dec): of its last 36 merged PRs, 21 merged within 10 minutes of opening
+   (median 3 minutes), and none of the last 15 has a review. GitHub's CI is off (billing), so nothing else checks them.
+
    The reviewing agent isn't the one that wrote the PR. It reads the diff, builds against the one library jar, and merges.
    For IL, ISP and Vehicles that is the Duet main channel (see "Who does what"). Each repo's own rules also apply in it:
    IC's and TQR's `CLAUDE.md`, and TQR's handoff files.
