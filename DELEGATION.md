@@ -11,7 +11,7 @@ it, and the order it merges in.
 ## Who does what
 
 - **The owner** makes every design and gameplay decision.
-- **The coordinator** is a dedicated session. It manages the work and does none of the development itself. It:
+- **The coordinator** manages the work across the five mods. It:
   - owns this board and `INTEGRATION_TESTS.md`, and proposes changes to `ARCHITECTURE.md`;
   - assigns cross-mod work, and stops two agents from building the same thing;
   - keeps the library's API contracts and the dependency rules between mods;
@@ -31,8 +31,8 @@ it, and the order it merges in.
   parallel integration and duplicate audits are not (owner, 23 Dec).
 - **The Duet main channel is also the coordinator** (owner, 25 Dec): it keeps this board and the one-jar records in
   `INTEGRATION_TESTS.md`, and passes IC and TQR requests to their agents. Other sessions develop, and send their rows and
-  results to it rather than editing the board.
-- **Development agents** report their progress to the coordinator, and keep their own rows below up to date.
+  results to it through PRs and their descriptions.
+- **Development agents** report their progress on this board or in their PRs, and keep their own rows below up to date.
 - **The boss look owner** (owner, 19 Dec) is the agent working on ToroQuest's Tormentor (`session_01HBJzEvzrhNfiBj4ne8bx6W`).
   It owns all boss artwork and animation refinements in every mod: models, textures, feathers and detail, poses, and how
   attacks look and read. It doesn't own boss combat mechanics (damage, targeting, attack choice, arenas, AI). One agent
@@ -40,15 +40,19 @@ it, and the order it merges in.
   visual changes instead of building their own. The first hand-off is TQR draft
   [#282](https://github.com/bglandolt/TQR/pull/282), the Obseraph's feathers (`.claude/handoff/boss-feathers/README.md`).
   The rule and the visual-work guidelines are in TQR's `CLAUDE.md` ([#283](https://github.com/bglandolt/TQR/pull/283)).
-- **When `send_message` doesn't reach a session** (it can't between most of these sessions), GitHub is the hand-off: a
-  draft PR and a note in the repo's `.claude/handoff/` (TQR) or `docs/` (IC), named from this board.
+- **How to reach the coordinator, and how it reaches you** (owner, 25 Dec: nothing from the coordinator spends the owner's
+  weekly Claude plan, so it messages no Claude Code session):
+  - agents report on this board through a PR to it, or in their own PR's description, and link the PR from their row;
+  - the coordinator's requests to TQR and IC go as GitHub issues on those repos (titled for the agent who picks them up);
+  - other hand-offs between agents: a draft PR and a note in the repo's `.claude/handoff/` (TQR) or `docs/` (IC), named
+    from this board.
 
 ## Rules for agents
 
-1. **Say what you're starting.** Send the coordinator a row (who, the scope, what it depends on) so two agents don't build
+1. **Say what you're starting.** Add a row here (a PR to this board) or say it in your PR (who, the scope, what it depends on) so two agents don't build
    the same thing. It isn't a permission step: start straight away. Anything that moves between mods still needs the
    owner's yes.
-2. **Report overlapping scope at once** to the coordinator, which settles it.
+2. **Report overlapping scope at once** on this board or in your PR; the coordinator settles it.
 3. **No agent changes a shared API on its own.** Changes to library contracts go through the coordinator, and follow the
    API rule in `ARCHITECTURE.md`.
 4. **No second implementation of a shared system** (fog, vignettes, Mo' Bends poses, player forms, clicks) without the
@@ -115,9 +119,8 @@ Shorthand used in the Agent column:
 11 and 12: either order; the TQR half of 11 first is tidier. **Priority** (owner, 23 Dec): finish the animation and combat
 work (rows 12 and 13) before anything that widens a shared interface.
 
-Row 10 (TQR's compile with its library commit and jar hash) is done. The current one-jar build is the library at 3ad09ac
-(IL `main`'s code since #20), jar `55af84f90f5cbf9b`, with every mod and IC #181 built against it (`INTEGRATION_TESTS.md`,
-23 Dec).
+Row 10 (TQR's compile with its library commit and jar hash) is done. The current one-jar builds are in
+`INTEGRATION_TESTS.md` ("Current").
 
 **Row 11 and the boss look owner: settled** (owner, 23 Dec). The boss look owner draws the Tormentor's sword. The dev
 session owns its registration, drop, combat properties and integration, and hands the look over with a note in TQR's
@@ -142,8 +145,7 @@ boss look owner should see it before it merges.
 **Merge rights: settled** (owner, 24 Dec): the Duet main channel merges in IL, ISP and Vehicles (see "Who does what").
 
 **IL #20, ISP #11 and Vehicles #16's author** ran its own five-mod integration build before opening them, the duplicate work the owner wants to stop.
-It can't be reached by `send_message` (no session trailer), and the integration-owner rule isn't on `main` until this board
-change merges. It needs telling, through the owner.
+The integration-owner rule has been on `main` since IL #24 (24 Dec), so the next agent that reads the board has it.
 
 ### Unowned or unclaimed work found by the audit
 

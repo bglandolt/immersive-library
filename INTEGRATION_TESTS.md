@@ -62,6 +62,22 @@ after each build. It replaces the 23 Dec tables, which agreed.
 | ISP | 20fe785 | built; 235 tests, 0 failed | C, H |
 | Vehicles | 098c7d1 (through #18) | built; 147 tests, 0 failed, 1 skipped | C, H |
 
+**Also current: the Duet main channel's kit build** (coordinator, 25 Dec 01:48 UTC), every newest `main` against IL `main`
+80ece8e, built once, jar sha256 `bac489f442c10be2`; the remapped-library cache was emptied first. Same library commit as the
+table above: the two jar hashes differ only in the files' timestamps. A second build of 80ece8e here gave `43147700b42a5b88`,
+and its contents match `bac489f4`'s byte for byte; only the zip entries' times differ. So compare the jar manifest's
+`Git-Commit`, not the jar's sha256, between machines and builds; within one build, the same file in every mod is what counts.
+
+| Mod | `main` | Result | Evidence |
+|---|---|---|---|
+| IC | d0013f2 | built; no unit tests | C |
+| TQR | aed7dd8 | built; no unit tests | C |
+| ISP | 20fe785 | built; 235 tests, 0 failed | C, H |
+| Vehicles | 4ffcbbe (through #19; built at e72d865, the same files) | built; 147 tests, 0 failed, 1 skipped | C, H |
+| All five | as above | dedicated server, fresh world: two starts, 20 TPS, no exception; the one error is TQR's missing `castle_tower_0` wall template (TQR #326) | R |
+
+The jars of this build are in the owner's project files as ready-to-play zips (the PC test kit's `ready-to-play/`).
+
 ## In game (the owner's)
 
 Results are recorded as "not run", or as the date and what was seen.
