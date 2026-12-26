@@ -180,6 +180,15 @@ public final class InventoryTabs
 		}
 	}
 
+	/**
+	 * Lets the release of the press being handled through to the inventory, for a tab that pressed one of its own buttons: the inventory waits
+	 * for that release, and would skip the next one instead (an item clicked into a slot then stayed on the cursor).
+	 */
+	static void leaveRelease()
+	{
+		swallowRelease = false;
+	}
+
 	/** Left for any other route to a tab's press; the mouse goes through {@link #onMouse}. */
 	@SubscribeEvent
 	public static void onClick(GuiScreenEvent.ActionPerformedEvent.Pre event)
