@@ -94,6 +94,7 @@ public final class VanillaTabs
 			{
 				if ( actionPerformed == null ) actionPerformed = ObfuscationReflectionHelper.findMethod(GuiScreen.class, "func_146284_a", void.class, GuiButton.class);
 				actionPerformed.invoke(mc.currentScreen, recipeButton);
+				InventoryTabs.leaveRelease();
 			} catch (Exception e)
 			{
 				ImmersiveLibrary.LOG.error("The recipe book tab couldn't open the recipe book", e);
